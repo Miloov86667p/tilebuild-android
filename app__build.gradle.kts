@@ -22,3 +22,12 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 }
+
+// Push-уведомления включаются, когда рядом лежит google-services.json
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+dependencies {
+    implementation(platform("com.google.firebase:firebase-bom:33.1.2"))
+    implementation("com.google.firebase:firebase-messaging")
+}

@@ -2,6 +2,7 @@ package com.obekt.tracker
 
 import android.Manifest
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -22,6 +23,14 @@ import android.webkit.WebViewClient
 
 class MainActivity : Activity() {
 
+    companion object {
+        var inst: MainActivity? = null
+        fun sendTokenToPage(t: String) {
+            val a = inst ?: return
+            a.runOnUiThread { a.web.evaluateJavascript("window.tbPush&&tbPush('" + t.replace("'", "") + "')", null) }
+        }
+    }
+
     // Адрес вашего сайта (после публикации web/index.html), например https://obekt.netlify.app
     private val appUrl = BuildConfig.SITE_URL
 
@@ -32,6 +41,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        inst = this
         val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         setBar(if (night) Color.parseColor("#151C2B") else Color.WHITE, !night)
         askStartupPermissions()
@@ -100,6 +110,21 @@ class MainActivity : Activity() {
     inner class Bridge {
         @JavascriptInterface
         fun isDark(): Boolean = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+        // Токен push-уведомлений (пусто, пока он не получен)
+        @JavascriptInterface
+        fun pushToken(): String {
+            val sp = getSharedPreferences("tb", Context.MODE_PRIVATE)
+            try {
+                com.google.firebase.messaging.FirebaseMessaging.getInstance().token.addOnSuccessListener { t ->
+                    if (t != null && t != sp.getString("push", "")) {
+                        sp.edit().putString("push", t).apply()
+                        sendTokenToPage(t)
+                    }
+                }
+            } catch (e: Throwable) {}
+            return sp.getString("push", "") ?: ""
+        }
 
         @JavascriptInterface
         fun bar(color: String, lightIcons: Boolean) {

@@ -10,6 +10,8 @@ import android.os.Bundle
 import android.view.ViewGroup
 import android.os.Build
 import android.view.View
+import android.content.res.Configuration
+import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.GeolocationPermissions
 import android.webkit.ValueCallback
@@ -30,13 +32,15 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.WHITE
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        setBar(if (night) Color.parseColor("#151C2B") else Color.WHITE, !night)
         askStartupPermissions()
         web = WebView(this)
         setContentView(web, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
+        web.addJavascriptInterface(Bridge(), "TBBridge")
         web.settings.javaScriptEnabled = true
+        web.settings.textZoom = (resources.configuration.fontScale * 100).toInt().coerceIn(80, 200)
         web.settings.domStorageEnabled = true
         web.settings.setGeolocationEnabled(true)
 
@@ -79,6 +83,28 @@ class MainActivity : Activity() {
         if (appUrl.contains("ВАШ-САЙТ")) {
             web.loadData("<h3 style='font-family:sans-serif;padding:24px'>Не указан адрес сайта. Впишите его в app/build.gradle.kts (SITE_URL) и соберите приложение заново.</h3>", "text/html; charset=utf-8", "UTF-8")
         } else web.loadUrl(appUrl)
+    }
+
+    // Цвет строки состояния и системная тёмная тема — сайт управляет ими через TBBridge
+    private fun setBar(color: Int, lightIcons: Boolean) {
+        window.statusBarColor = color
+        window.navigationBarColor = color
+        var f = window.decorView.systemUiVisibility
+        f = if (lightIcons) f or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR else f and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
+        if (Build.VERSION.SDK_INT >= 26) {
+            f = if (lightIcons) f or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else f and View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv()
+        }
+        window.decorView.systemUiVisibility = f
+    }
+
+    inner class Bridge {
+        @JavascriptInterface
+        fun isDark(): Boolean = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+        @JavascriptInterface
+        fun bar(color: String, lightIcons: Boolean) {
+            runOnUiThread { try { setBar(Color.parseColor(color), lightIcons) } catch (e: Exception) {} }
+        }
     }
 
     // При первом запуске сразу просим геолокацию, уведомления, камеру и доступ к фото/видео

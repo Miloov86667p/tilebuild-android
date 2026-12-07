@@ -44,7 +44,7 @@
         <activity
             android:name=".WidgetConfig"
             android:exported="true"
-            android:theme="@android:style/Theme.Material.Light.Dialog">
+            android:theme="@android:style/Theme.Material.Wallpaper.NoTitleBar">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>

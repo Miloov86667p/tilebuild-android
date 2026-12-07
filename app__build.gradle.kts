@@ -11,7 +11,7 @@ android {
         targetSdk = 34
         // Номер сборки берётся из GitHub (run_number + 1000), чтобы приложение само узнавало о новых версиях
         versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1) + 1000
-        versionName = "1.8"
+        versionName = "1.9"
         // Адрес сайта TileBuild (если сайт переедет, замените здесь)
         buildConfigField("String", "SITE_URL", "\"https://tilebuild.web.app/\"")
     }
@@ -40,4 +40,5 @@ if (file("google-services.json").exists()) {
 dependencies {
     implementation(platform("com.google.firebase:firebase-bom:33.1.2"))
     implementation("com.google.firebase:firebase-messaging")
+    implementation("androidx.work:work-runtime-ktx:2.9.0")
 }

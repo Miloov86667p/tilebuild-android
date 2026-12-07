@@ -38,7 +38,7 @@ class TeamWidget : AppWidgetProvider() {
         fun arm(ctx: Context) {
             val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             val i = Intent(ctx, TeamWidget::class.java).setAction(ACT_REFRESH)
-            am.setInexactRepeating(AlarmManager.RTC, System.currentTimeMillis() + EVERY, EVERY, pi(ctx, 1, i))
+            am.setInexactRepeating(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + EVERY, EVERY, pi(ctx, 1, i))
         }
 
         fun disarm(ctx: Context) {
@@ -305,12 +305,13 @@ class TeamWidget : AppWidgetProvider() {
         }
     }
 
-    override fun onEnabled(ctx: Context) { arm(ctx) }
+    override fun onEnabled(ctx: Context) { arm(ctx); WidgetWorker.schedule(ctx) }
 
-    override fun onDisabled(ctx: Context) { disarm(ctx) }
+    override fun onDisabled(ctx: Context) { disarm(ctx); WidgetWorker.cancel(ctx) }
 
     override fun onUpdate(ctx: Context, m: AppWidgetManager, ids: IntArray) {
         arm(ctx)
+        WidgetWorker.schedule(ctx)
         // Сразу показываем последние данные, потом обновляем из сети
         val v = base(ctx)
         val sp = ctx.getSharedPreferences("tbw", Context.MODE_PRIVATE)

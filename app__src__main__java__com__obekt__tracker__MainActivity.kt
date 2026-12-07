@@ -98,6 +98,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         try { Updater.maybeCheck(this) } catch (e: Throwable) {}
+        try { if (TeamWidget.ids(this).isNotEmpty()) { WidgetWorker.schedule(this); TeamWidget.arm(this); TeamWidget.refreshAsync(this, null) } } catch (e: Throwable) {}
     }
 
     // Цвет строки состояния и системная тёмная тема — сайт управляет ими через TBBridge

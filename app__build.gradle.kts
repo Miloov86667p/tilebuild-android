@@ -11,7 +11,7 @@ android {
         targetSdk = 34
         // Номер сборки берётся из GitHub (run_number + 1000), чтобы приложение само узнавало о новых версиях
         versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1) + 1000
-        versionName = "1.7"
+        versionName = "1.8"
         // Адрес сайта TileBuild (если сайт переедет, замените здесь)
         buildConfigField("String", "SITE_URL", "\"https://tilebuild.web.app/\"")
     }

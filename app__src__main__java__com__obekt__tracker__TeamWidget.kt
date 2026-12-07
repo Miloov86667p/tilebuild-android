@@ -25,12 +25,6 @@ class TeamWidget : AppWidgetProvider() {
         const val REF = "https://tilebuild.web.app/"
         const val ACT_REFRESH = "com.obekt.tracker.WIDGET_REFRESH"
         const val EVERY = 5 * 60 * 1000L
-        val ROWS = intArrayOf(R.id.r1, R.id.r2, R.id.r3, R.id.r4, R.id.r5, R.id.r6, R.id.r7, R.id.r8)
-        val DOTS = intArrayOf(R.id.d1, R.id.d2, R.id.d3, R.id.d4, R.id.d5, R.id.d6, R.id.d7, R.id.d8)
-        val NAMES = intArrayOf(R.id.n1, R.id.n2, R.id.n3, R.id.n4, R.id.n5, R.id.n6, R.id.n7, R.id.n8)
-        val SITES = intArrayOf(R.id.s1, R.id.s2, R.id.s3, R.id.s4, R.id.s5, R.id.s6, R.id.s7, R.id.s8)
-        val WARNS = intArrayOf(R.id.w1, R.id.w2, R.id.w3, R.id.w4, R.id.w5, R.id.w6, R.id.w7, R.id.w8)
-        val TIMES = intArrayOf(R.id.t1, R.id.t2, R.id.t3, R.id.t4, R.id.t5, R.id.t6, R.id.t7, R.id.t8)
 
         private fun pi(ctx: Context, code: Int, i: Intent, mutable: Boolean = false): PendingIntent =
             PendingIntent.getBroadcast(
@@ -208,11 +202,36 @@ class TeamWidget : AppWidgetProvider() {
 
         private fun push(ctx: Context, v: RemoteViews) {
             val m = AppWidgetManager.getInstance(ctx)
-            for (id in ids(ctx)) {
+            val all = ids(ctx)
+            for (id in all) {
                 val c = RemoteViews(v)
-                style(ctx, c, id)
+                finish(ctx, c, id)
                 m.updateAppWidget(id, c)
             }
+            if (all.isNotEmpty()) m.notifyAppWidgetViewDataChanged(all, R.id.list)
+        }
+
+        /** Тема, прозрачность и прокручиваемый список для конкретного виджета. */
+        fun finish(ctx: Context, c: RemoteViews, id: Int) {
+            style(ctx, c, id)
+            val si = Intent(ctx, TeamListService::class.java)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+            si.data = android.net.Uri.parse("tbw://list/$id")
+            c.setRemoteAdapter(R.id.list, si)
+            c.setPendingIntentTemplate(
+                R.id.list,
+                PendingIntent.getActivity(
+                    ctx, 4, Intent(ctx, MainActivity::class.java),
+                    PendingIntent.FLAG_UPDATE_CURRENT or (if (android.os.Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
+                )
+            )
+        }
+
+        fun isDark(ctx: Context, id: Int): Boolean {
+            val th = ctx.getSharedPreferences("tbw", Context.MODE_PRIVATE).getString("th_$id", "dark") ?: "dark"
+            val night = (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+            return th == "dark" || (th == "auto" && night)
         }
 
         /** Тема и прозрачность отдельно для каждого виджета (настраиваются в WidgetConfig). */
@@ -230,16 +249,9 @@ class TeamWidget : AppWidgetProvider() {
             c.setTextColor(R.id.title, main)
             c.setTextColor(R.id.refresh, main)
             c.setTextColor(R.id.sub, soft)
-            c.setTextColor(R.id.more, soft)
             c.setTextColor(R.id.empty, if (dark) 0xFFC5CEDF.toInt() else 0xFF3B4658.toInt())
             val rowBg = if (dark) R.drawable.row_dark else R.drawable.row_light
             c.setInt(R.id.refresh, "setBackgroundResource", rowBg)
-            for (i in ROWS.indices) {
-                c.setInt(ROWS[i], "setBackgroundResource", rowBg)
-                c.setTextColor(NAMES[i], main)
-                c.setTextColor(TIMES[i], main)
-                c.setTextColor(SITES[i], soft)
-            }
         }
 
         fun redraw(ctx: Context) {
@@ -258,8 +270,7 @@ class TeamWidget : AppWidgetProvider() {
                 v.setTextViewText(R.id.title, "TileBuild")
                 v.setViewVisibility(R.id.empty, View.VISIBLE)
                 v.setTextViewText(R.id.empty, "Откройте приложение TileBuild один раз и войдите в аккаунт, и виджет подключится.")
-                for (r in ROWS) v.setViewVisibility(r, View.GONE)
-                v.setViewVisibility(R.id.more, View.GONE)
+                v.setViewVisibility(R.id.list, View.GONE)
             } else {
                 draw(ctx, v, old, null)
                 v.setTextViewText(R.id.sub, msg + " · данные на " + hhmm(ctx, ctx.getSharedPreferences("tbw", Context.MODE_PRIVATE).getLong("lastTs", 0L)))
@@ -275,25 +286,7 @@ class TeamWidget : AppWidgetProvider() {
             v.setViewVisibility(R.id.empty, if (n == 0) View.VISIBLE else View.GONE)
             v.setTextViewText(R.id.empty, "✓  Все смены закрыты")
             if (upd != null) v.setTextViewText(R.id.sub, "обновлено " + hhmm(ctx, upd))
-            for (i in ROWS.indices) {
-                if (i < n && !(i == ROWS.size - 1 && n > ROWS.size)) {
-                    val o = a.getJSONObject(i)
-                    val out = o.optLong("out", 0L)
-                    v.setViewVisibility(ROWS[i], View.VISIBLE)
-                    v.setTextViewText(NAMES[i], o.getString("name"))
-                    v.setTextViewText(SITES[i], o.getString("site"))
-                    v.setTextViewText(TIMES[i], dur(now - o.getLong("start")))
-                    v.setTextColor(DOTS[i], if (out > 0) 0xFFF5A524.toInt() else 0xFF2EBD6B.toInt())
-                    if (out > 0) {
-                        v.setViewVisibility(WARNS[i], View.VISIBLE)
-                        v.setTextViewText(WARNS[i], "вне объекта " + dur(now - out))
-                    } else v.setViewVisibility(WARNS[i], View.GONE)
-                } else v.setViewVisibility(ROWS[i], View.GONE)
-            }
-            if (n > ROWS.size) {
-                v.setViewVisibility(R.id.more, View.VISIBLE)
-                v.setTextViewText(R.id.more, "и ещё " + (n - (ROWS.size - 1)))
-            } else v.setViewVisibility(R.id.more, View.GONE)
+            v.setViewVisibility(R.id.list, if (n == 0) View.GONE else View.VISIBLE)
         }
 
         fun update(ctx: Context) {
@@ -323,7 +316,8 @@ class TeamWidget : AppWidgetProvider() {
         val sp = ctx.getSharedPreferences("tbw", Context.MODE_PRIVATE)
         val last = sp.getString("last", null)
         if (last != null) { draw(ctx, v, last, sp.getLong("lastTs", 0L)) } else { v.setTextViewText(R.id.title, "TileBuild"); v.setTextViewText(R.id.sub, "загрузка…") }
-        for (id in ids) { val c = RemoteViews(v); style(ctx, c, id); m.updateAppWidget(id, c) }
+        for (id in ids) { val c = RemoteViews(v); finish(ctx, c, id); m.updateAppWidget(id, c) }
+        m.notifyAppWidgetViewDataChanged(ids, R.id.list)
         val pend = goAsync()
         refreshAsync(ctx) { pend.finish() }
     }

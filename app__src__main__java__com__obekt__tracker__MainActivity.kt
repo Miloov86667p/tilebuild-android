@@ -126,6 +126,20 @@ class MainActivity : Activity() {
             return sp.getString("push", "") ?: ""
         }
 
+        // Фоновая передача места на смене (сайт вызывает при открытии и завершении смены)
+        @JavascriptInterface
+        fun startTracking(cfg: String) {
+            try { TrackService.start(this@MainActivity, cfg) } catch (e: Throwable) {}
+        }
+
+        @JavascriptInterface
+        fun stopTracking() {
+            try { TrackService.stop(this@MainActivity) } catch (e: Throwable) {}
+        }
+
+        @JavascriptInterface
+        fun trackingOn(): Boolean = getSharedPreferences("tb", Context.MODE_PRIVATE).getString("track", null) != null
+
         @JavascriptInterface
         fun bar(color: String, lightIcons: Boolean) {
             runOnUiThread { try { setBar(Color.parseColor(color), lightIcons) } catch (e: Exception) {} }

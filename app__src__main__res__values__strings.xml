@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">TileBuild</string>
+    <string name="widget_desc">Кто сейчас на смене, сколько времени и на каком объекте</string>
 </resources>

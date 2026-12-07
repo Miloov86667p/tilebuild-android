@@ -140,6 +140,17 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun trackingOn(): Boolean = getSharedPreferences("tb", Context.MODE_PRIVATE).getString("track", null) != null
 
+        // Доступ для виджета на рабочем столе (сайт передаёт после входа в аккаунт)
+        @JavascriptInterface
+        fun saveAuth(json: String) {
+            try { TeamWidget.saveAuth(this@MainActivity, json) } catch (e: Throwable) {}
+        }
+
+        @JavascriptInterface
+        fun clearAuth() {
+            try { TeamWidget.clearAuth(this@MainActivity) } catch (e: Throwable) {}
+        }
+
         @JavascriptInterface
         fun bar(color: String, lightIcons: Boolean) {
             runOnUiThread { try { setBar(Color.parseColor(color), lightIcons) } catch (e: Exception) {} }

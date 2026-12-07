@@ -30,6 +30,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <receiver
+            android:name=".TeamWidget"
+            android:exported="true"
+            android:label="TileBuild: кто на смене">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/tb_widget_info" />
+        </receiver>
         <service
             android:name=".TrackService"
             android:exported="false"

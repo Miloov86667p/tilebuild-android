@@ -95,6 +95,11 @@ class MainActivity : Activity() {
         } else web.loadUrl(appUrl)
     }
 
+    override fun onResume() {
+        super.onResume()
+        try { Updater.maybeCheck(this) } catch (e: Throwable) {}
+    }
+
     // Цвет строки состояния и системная тёмная тема — сайт управляет ими через TBBridge
     private fun setBar(color: Int, lightIcons: Boolean) {
         window.statusBarColor = color

@@ -9,8 +9,9 @@ android {
         applicationId = "com.obekt.tracker"
         minSdk = 24
         targetSdk = 34
-        versionCode = 6
-        versionName = "1.5"
+        // Номер сборки берётся из GitHub (run_number + 1000), чтобы приложение само узнавало о новых версиях
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1) + 1000
+        versionName = "1.6"
         // Адрес сайта TileBuild (если сайт переедет, замените здесь)
         buildConfigField("String", "SITE_URL", "\"https://tilebuild.web.app/\"")
     }

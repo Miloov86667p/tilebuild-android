@@ -281,6 +281,7 @@ class TeamWidget : AppWidgetProvider() {
         }
 
         fun update(ctx: Context) {
+            try { Updater.maybeCheck(ctx) } catch (e: Throwable) {}
             val a = readAuth(ctx)
             if (a == null) { fail(ctx, ""); return }
             val rows = load(a)

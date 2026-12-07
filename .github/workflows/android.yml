@@ -38,4 +38,4 @@ jobs:
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk TileBuild.apk
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest TileBuild.apk --title "TileBuild (последняя версия)" --notes "Нажмите на TileBuild.apk, чтобы скачать приложение"
+          gh release create latest TileBuild.apk --title "TileBuild build ${{ github.run_number }}" --notes "Нажмите на TileBuild.apk, чтобы скачать приложение"

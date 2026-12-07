@@ -26,6 +26,11 @@ class TeamWidget : AppWidgetProvider() {
         const val ACT_REFRESH = "com.obekt.tracker.WIDGET_REFRESH"
         const val EVERY = 5 * 60 * 1000L
         val ROWS = intArrayOf(R.id.r1, R.id.r2, R.id.r3, R.id.r4, R.id.r5, R.id.r6, R.id.r7, R.id.r8)
+        val DOTS = intArrayOf(R.id.d1, R.id.d2, R.id.d3, R.id.d4, R.id.d5, R.id.d6, R.id.d7, R.id.d8)
+        val NAMES = intArrayOf(R.id.n1, R.id.n2, R.id.n3, R.id.n4, R.id.n5, R.id.n6, R.id.n7, R.id.n8)
+        val SITES = intArrayOf(R.id.s1, R.id.s2, R.id.s3, R.id.s4, R.id.s5, R.id.s6, R.id.s7, R.id.s8)
+        val WARNS = intArrayOf(R.id.w1, R.id.w2, R.id.w3, R.id.w4, R.id.w5, R.id.w6, R.id.w7, R.id.w8)
+        val TIMES = intArrayOf(R.id.t1, R.id.t2, R.id.t3, R.id.t4, R.id.t5, R.id.t6, R.id.t7, R.id.t8)
 
         private fun pi(ctx: Context, code: Int, i: Intent, mutable: Boolean = false): PendingIntent =
             PendingIntent.getBroadcast(
@@ -227,7 +232,14 @@ class TeamWidget : AppWidgetProvider() {
             c.setTextColor(R.id.sub, soft)
             c.setTextColor(R.id.more, soft)
             c.setTextColor(R.id.empty, if (dark) 0xFFC5CEDF.toInt() else 0xFF3B4658.toInt())
-            for (r in ROWS) c.setTextColor(r, main)
+            val rowBg = if (dark) R.drawable.row_dark else R.drawable.row_light
+            c.setInt(R.id.refresh, "setBackgroundResource", rowBg)
+            for (i in ROWS.indices) {
+                c.setInt(ROWS[i], "setBackgroundResource", rowBg)
+                c.setTextColor(NAMES[i], main)
+                c.setTextColor(TIMES[i], main)
+                c.setTextColor(SITES[i], soft)
+            }
         }
 
         fun redraw(ctx: Context) {
@@ -261,17 +273,21 @@ class TeamWidget : AppWidgetProvider() {
             val n = a.length()
             v.setTextViewText(R.id.title, if (n == 0) "Сейчас никто не на смене" else "На смене: $n")
             v.setViewVisibility(R.id.empty, if (n == 0) View.VISIBLE else View.GONE)
-            v.setTextViewText(R.id.empty, "Все смены закрыты")
+            v.setTextViewText(R.id.empty, "✓  Все смены закрыты")
             if (upd != null) v.setTextViewText(R.id.sub, "обновлено " + hhmm(ctx, upd))
             for (i in ROWS.indices) {
                 if (i < n && !(i == ROWS.size - 1 && n > ROWS.size)) {
                     val o = a.getJSONObject(i)
                     val out = o.optLong("out", 0L)
                     v.setViewVisibility(ROWS[i], View.VISIBLE)
-                    val head = (if (out > 0) "⚠ " else "") + o.getString("name")
-                    val tail = o.getString("site") + " · " + dur(now - o.getLong("start")) +
-                        (if (out > 0) " · вне объекта " + dur(now - out) else "")
-                    v.setTextViewText(ROWS[i], head + "\n" + tail)
+                    v.setTextViewText(NAMES[i], o.getString("name"))
+                    v.setTextViewText(SITES[i], o.getString("site"))
+                    v.setTextViewText(TIMES[i], dur(now - o.getLong("start")))
+                    v.setTextColor(DOTS[i], if (out > 0) 0xFFF5A524.toInt() else 0xFF2EBD6B.toInt())
+                    if (out > 0) {
+                        v.setViewVisibility(WARNS[i], View.VISIBLE)
+                        v.setTextViewText(WARNS[i], "вне объекта " + dur(now - out))
+                    } else v.setViewVisibility(WARNS[i], View.GONE)
                 } else v.setViewVisibility(ROWS[i], View.GONE)
             }
             if (n > ROWS.size) {

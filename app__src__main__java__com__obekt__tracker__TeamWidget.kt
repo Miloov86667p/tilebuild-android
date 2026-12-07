@@ -203,7 +203,39 @@ class TeamWidget : AppWidgetProvider() {
 
         private fun push(ctx: Context, v: RemoteViews) {
             val m = AppWidgetManager.getInstance(ctx)
-            for (id in ids(ctx)) m.updateAppWidget(id, v)
+            for (id in ids(ctx)) {
+                val c = RemoteViews(v)
+                style(ctx, c, id)
+                m.updateAppWidget(id, c)
+            }
+        }
+
+        /** Тема и прозрачность отдельно для каждого виджета (настраиваются в WidgetConfig). */
+        fun style(ctx: Context, c: RemoteViews, id: Int) {
+            val sp = ctx.getSharedPreferences("tbw", Context.MODE_PRIVATE)
+            val th = sp.getString("th_$id", "dark") ?: "dark"
+            val op = sp.getInt("op_$id", 90).coerceIn(0, 100)
+            val night = (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+            val dark = th == "dark" || (th == "auto" && night)
+            c.setImageViewResource(R.id.bg, if (dark) R.drawable.widget_bg_dark else R.drawable.widget_bg_light)
+            c.setInt(R.id.bg, "setImageAlpha", op * 255 / 100)
+            val main = if (dark) 0xFFFFFFFF.toInt() else 0xFF111827.toInt()
+            val soft = if (dark) 0xFF9AA6BD.toInt() else 0xFF5B6678.toInt()
+            c.setTextColor(R.id.title, main)
+            c.setTextColor(R.id.refresh, main)
+            c.setTextColor(R.id.sub, soft)
+            c.setTextColor(R.id.more, soft)
+            c.setTextColor(R.id.empty, if (dark) 0xFFC5CEDF.toInt() else 0xFF3B4658.toInt())
+            for (r in ROWS) c.setTextColor(r, main)
+        }
+
+        fun redraw(ctx: Context) {
+            val sp = ctx.getSharedPreferences("tbw", Context.MODE_PRIVATE)
+            val last = sp.getString("last", null)
+            val v = base(ctx)
+            if (last != null) draw(ctx, v, last, sp.getLong("lastTs", 0L)) else v.setTextViewText(R.id.title, "TileBuild")
+            push(ctx, v)
         }
 
         private fun fail(ctx: Context, msg: String) {
@@ -274,7 +306,7 @@ class TeamWidget : AppWidgetProvider() {
         val sp = ctx.getSharedPreferences("tbw", Context.MODE_PRIVATE)
         val last = sp.getString("last", null)
         if (last != null) { draw(ctx, v, last, sp.getLong("lastTs", 0L)) } else { v.setTextViewText(R.id.title, "TileBuild"); v.setTextViewText(R.id.sub, "загрузка…") }
-        for (id in ids) m.updateAppWidget(id, v)
+        for (id in ids) { val c = RemoteViews(v); style(ctx, c, id); m.updateAppWidget(id, c) }
         val pend = goAsync()
         refreshAsync(ctx) { pend.finish() }
     }

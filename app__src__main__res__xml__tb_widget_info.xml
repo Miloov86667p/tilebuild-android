@@ -10,4 +10,6 @@
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_tb"
     android:widgetCategory="home_screen"
+    android:configure="com.obekt.tracker.WidgetConfig"
+    android:widgetFeatures="reconfigurable"
     android:description="@string/widget_desc" />

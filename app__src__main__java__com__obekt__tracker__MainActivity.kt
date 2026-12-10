@@ -43,9 +43,13 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         inst = this
         val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        setBar(if (night) Color.parseColor("#151C2B") else Color.WHITE, !night)
+        // Цвет, который сайт запомнил для текущей темы (чтобы при запуске и перезагрузке не мигал белый фон)
+        val savedBg = getSharedPreferences("tb", Context.MODE_PRIVATE).getInt("bg", if (night) Color.BLACK else Color.parseColor("#F3F0EA"))
+        setBar(savedBg, savedBg != Color.BLACK)
+        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(savedBg))
         askStartupPermissions()
         web = WebView(this)
+        web.setBackgroundColor(savedBg)
         setContentView(web, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
         web.addJavascriptInterface(Bridge(), "TBBridge")
@@ -159,7 +163,15 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun bar(color: String, lightIcons: Boolean) {
-            runOnUiThread { try { setBar(Color.parseColor(color), lightIcons) } catch (e: Exception) {} }
+            runOnUiThread {
+                try {
+                    val c = Color.parseColor(color)
+                    setBar(c, lightIcons)
+                    web.setBackgroundColor(c)
+                    window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(c))
+                    getSharedPreferences("tb", Context.MODE_PRIVATE).edit().putInt("bg", c).apply()
+                } catch (e: Exception) {}
+            }
         }
     }
 

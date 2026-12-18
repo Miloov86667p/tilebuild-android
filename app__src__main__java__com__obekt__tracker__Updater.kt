@@ -25,7 +25,8 @@ import kotlin.concurrent.thread
 object Updater {
     private const val API = "https://api.github.com/repos/Miloov86667p/tilebuild-android/releases/tags/latest"
     private const val EVERY = 3L * 3600000L
-    private const val CH = "tb_update"
+    private const val CH = "tb_update2"
+    private const val QUIET = 7L * 86400000L
     const val OFFSET = 1000
 
     @Volatile private var busy = false
@@ -58,11 +59,16 @@ object Updater {
         val j = JSONObject(h.inputStream.bufferedReader().readText())
         val build = Regex("build\\s+(\\d+)").find(j.optString("name"))?.groupValues?.get(1)?.toIntOrNull() ?: return
         if (build + OFFSET <= BuildConfig.VERSION_CODE) return
+        val sp = ctx.getSharedPreferences("tbu", Context.MODE_PRIVATE)
+        // про эту сборку уже напоминали — не качаем и не напоминаем снова неделю
+        if (sp.getInt("nb", 0) == build && System.currentTimeMillis() - sp.getLong("nt", 0L) < QUIET) return
+        sp.edit().putInt("pb", build).apply()
         val assets = j.optJSONArray("assets") ?: return
         if (assets.length() == 0) return
         val url = assets.getJSONObject(0).getString("browser_download_url")
 
         if (Build.VERSION.SDK_INT >= 26 && !ctx.packageManager.canRequestPackageInstalls()) {
+            sp.edit().putInt("nb", build).putLong("nt", System.currentTimeMillis()).apply()
             notify(
                 ctx, "Разрешите обновления TileBuild",
                 "Нажмите и включите «Разрешить из этого источника», дальше приложение будет обновляться само",
@@ -100,7 +106,7 @@ object Updater {
 
     fun notify(ctx: Context, title: String, text: String, pi: PendingIntent) {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CH, "Обновления", NotificationManager.IMPORTANCE_DEFAULT))
+        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CH, "Обновления", NotificationManager.IMPORTANCE_LOW))
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, CH) else Notification.Builder(ctx)
         nm.notify(78, b.setSmallIcon(R.drawable.ic_launcher).setContentTitle(title).setContentText(text).setContentIntent(pi).setAutoCancel(true).build())
     }
@@ -113,11 +119,12 @@ class InstallReceiver : BroadcastReceiver() {
             @Suppress("DEPRECATION")
             val c = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
             c.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val sp = ctx.getSharedPreferences("tbu", Context.MODE_PRIVATE)
+            sp.edit().putInt("nb", sp.getInt("pb", 0)).putLong("nt", System.currentTimeMillis()).apply()
             Updater.notify(
                 ctx, "Доступно обновление TileBuild", "Нажмите, чтобы установить",
                 PendingIntent.getActivity(ctx, 12, c, PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0))
             )
-            try { ctx.startActivity(c) } catch (e: Throwable) {}
         }
     }
 }

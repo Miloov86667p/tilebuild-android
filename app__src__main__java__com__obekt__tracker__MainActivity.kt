@@ -20,11 +20,29 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import android.content.ContentValues
+import android.graphics.Bitmap
+import android.os.Environment
+import android.provider.MediaStore
+import android.util.Base64
+import android.view.HapticFeedbackConstants
+import android.view.WindowInsets
+import android.view.WindowInsetsAnimation
+import android.webkit.MimeTypeMap
+import androidx.annotation.RequiresApi
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlin.concurrent.thread
 
 class MainActivity : Activity() {
 
     companion object {
         var inst: MainActivity? = null
+        // Сообщение странице: какой-то шаг обновления приложения (start, wait, ok, fail:причина, none)
+        fun updateState(t: String) { inst?.js("window.__upd&&__upd(" + org.json.JSONObject.quote(t) + ")") }
+
         fun sendTokenToPage(t: String) {
             val a = inst ?: return
             a.runOnUiThread { a.web.evaluateJavascript("window.tbPush&&tbPush('" + t.replace("'", "") + "')", null) }
@@ -35,6 +53,12 @@ class MainActivity : Activity() {
     private val appUrl = BuildConfig.SITE_URL
 
     private lateinit var web: WebView
+    private lateinit var root: FrameLayout
+    private var kbOver = false      // страница сама двигает поле ввода вместе с клавиатурой (чат)
+    private var kbAnim = false
+    private var imeB = 0
+    private var navB = 0
+    private var pendingWeb: PermissionRequest? = null
     private var pendingOrigin: String = ""
     private var pendingCallback: GeolocationPermissions.Callback? = null
     private var fileCallback: ValueCallback<Array<Uri>>? = null
@@ -50,13 +74,18 @@ class MainActivity : Activity() {
         askStartupPermissions()
         web = WebView(this)
         web.setBackgroundColor(savedBg)
-        setContentView(web, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        root = FrameLayout(this)
+        root.setBackgroundColor(savedBg)
+        root.addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        setContentView(root, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        if (Build.VERSION.SDK_INT >= 30) setupKeyboard()
 
         web.addJavascriptInterface(Bridge(), "TBBridge")
         web.settings.javaScriptEnabled = true
         web.settings.textZoom = (resources.configuration.fontScale * 100).toInt().coerceIn(80, 200)
         web.settings.domStorageEnabled = true
         web.settings.setGeolocationEnabled(true)
+        web.settings.mediaPlaybackRequiresUserGesture = false
 
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -72,16 +101,23 @@ class MainActivity : Activity() {
                 fileCallback?.onReceiveValue(null)
                 fileCallback = callback
                 return try {
-                    startActivityForResult(params.createIntent(), 2)
+                    startActivityForResult(pickIntent(params), 2)
                     true
                 } catch (e: Exception) {
-                    fileCallback = null
-                    false
+                    try { startActivityForResult(params.createIntent(), 2); true } catch (e2: Exception) { fileCallback = null; false }
                 }
             }
 
+            // Без серой картинки с треугольником, пока видео или камера ещё не готовы
+            override fun getDefaultVideoPoster(): Bitmap = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+
+            // Камера и микрофон: если телефон ещё не дал разрешение, спрашиваем прямо сейчас
             override fun onPermissionRequest(request: PermissionRequest) {
-                runOnUiThread { request.grant(request.resources) }
+                runOnUiThread {
+                    val need = missing(request)
+                    if (need.isEmpty()) request.grant(request.resources)
+                    else { pendingWeb?.deny(); pendingWeb = request; requestPermissions(need.toTypedArray(), 4) }
+                }
             }
 
             override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
@@ -103,6 +139,102 @@ class MainActivity : Activity() {
         super.onResume()
         try { Updater.maybeCheck(this) } catch (e: Throwable) {}
         try { if (TeamWidget.ids(this).isNotEmpty()) { WidgetWorker.schedule(this); TeamWidget.arm(this); TeamWidget.refreshAsync(this, null) } } catch (e: Throwable) {}
+    }
+
+    fun js(code: String) { runOnUiThread { try { web.evaluateJavascript(code, null) } catch (e: Throwable) {} } }
+
+    private fun missing(r: PermissionRequest): List<String> {
+        val l = mutableListOf<String>()
+        if (r.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) l += Manifest.permission.RECORD_AUDIO
+        if (r.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) l += Manifest.permission.CAMERA
+        return l.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+    }
+
+    // Выбор файлов: фото и видео через системную галерею (можно несколько сразу), остальное через проводник
+    private fun pickIntent(p: WebChromeClient.FileChooserParams): Intent {
+        val types = p.acceptTypes.flatMap { it.split(",") }.map { it.trim() }.filter { it.contains("/") }
+        val many = p.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE
+        val media = types.isNotEmpty() && types.all { it.startsWith("image/") || it.startsWith("video/") }
+        if (media && Build.VERSION.SDK_INT >= 33) {
+            val i = Intent(MediaStore.ACTION_PICK_IMAGES)
+            if (types.none { it.startsWith("video/") }) i.type = "image/*" else if (types.none { it.startsWith("image/") }) i.type = "video/*"
+            if (many) i.putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, minOf(10, MediaStore.getPickImagesMaxLimit()))
+            if (i.resolveActivity(packageManager) != null) return i
+        }
+        val i = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE)
+        i.type = if (types.size == 1) types[0] else "*/*"
+        if (types.size > 1) i.putExtra(Intent.EXTRA_MIME_TYPES, types.toTypedArray())
+        if (many) i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        return i
+    }
+
+    // Клавиатура: в чате страница получает её высоту на каждом кадре и плавно поднимает поле ввода,
+    // на остальных экранах окно, как обычно, становится ниже
+    @RequiresApi(30)
+    private fun setupKeyboard() {
+        window.setDecorFitsSystemWindows(false)
+        root.setOnApplyWindowInsetsListener { _, ins ->
+            val b = ins.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            imeB = ins.getInsets(WindowInsets.Type.ime()).bottom
+            navB = b.bottom
+            root.setPadding(b.left, b.top, b.right, if (kbOver) b.bottom else maxOf(b.bottom, imeB))
+            if (kbOver && !kbAnim) sendKb(imeB, true)
+            WindowInsets.CONSUMED
+        }
+        root.setWindowInsetsAnimationCallback(object : WindowInsetsAnimation.Callback(DISPATCH_MODE_STOP) {
+            private fun ime(a: WindowInsetsAnimation) = (a.typeMask and WindowInsets.Type.ime()) != 0
+            override fun onPrepare(animation: WindowInsetsAnimation) { if (ime(animation)) kbAnim = true }
+            override fun onProgress(insets: WindowInsets, running: MutableList<WindowInsetsAnimation>): WindowInsets {
+                if (kbOver && running.any { ime(it) }) sendKb(insets.getInsets(WindowInsets.Type.ime()).bottom, false)
+                return insets
+            }
+            override fun onEnd(animation: WindowInsetsAnimation) {
+                if (ime(animation)) { kbAnim = false; if (kbOver) sendKb(imeB, true) }
+            }
+        })
+    }
+
+    private fun sendKb(px: Int, end: Boolean) {
+        val v = maxOf(0, px - navB) / resources.displayMetrics.density
+        try { web.evaluateJavascript("window.__kb&&__kb(" + v + "," + end + ")", null) } catch (e: Throwable) {}
+    }
+
+    // Сохранить фото, видео или файл в память телефона; возвращает адрес сохранённого файла
+    private fun store(src: String, name: String): Uri? {
+        val mime: String
+        val tmp = File(cacheDir, "save.tmp")
+        if (src.startsWith("data:")) {
+            mime = src.substring(5, src.indexOf(',')).substringBefore(';')
+            tmp.writeBytes(Base64.decode(src.substring(src.indexOf(',') + 1), Base64.DEFAULT))
+        } else {
+            val h = URL(src).openConnection() as HttpURLConnection
+            h.connectTimeout = 20000; h.readTimeout = 60000
+            if (h.responseCode != 200) return null
+            mime = (h.contentType ?: "application/octet-stream").substringBefore(';')
+            h.inputStream.use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
+        }
+        val img = mime.startsWith("image/"); val vid = mime.startsWith("video/")
+        var n = name.replace(Regex("[\\\\/:*?\"<>|]"), "_")
+        if (!n.contains('.')) n += "." + (MimeTypeMap.getSingleton().getExtensionFromMimeType(mime) ?: "bin")
+        val dir = (if (img) Environment.DIRECTORY_PICTURES else if (vid) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_DOWNLOADS)
+        val v = ContentValues()
+        v.put(MediaStore.MediaColumns.DISPLAY_NAME, n)
+        v.put(MediaStore.MediaColumns.MIME_TYPE, mime)
+        val col: Uri
+        if (Build.VERSION.SDK_INT >= 29) {
+            v.put(MediaStore.MediaColumns.RELATIVE_PATH, "$dir/TileBuild")
+            col = if (img) MediaStore.Images.Media.EXTERNAL_CONTENT_URI else if (vid) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Downloads.EXTERNAL_CONTENT_URI
+        } else {
+            @Suppress("DEPRECATION")
+            val d = File(Environment.getExternalStoragePublicDirectory(dir), "TileBuild"); d.mkdirs()
+            @Suppress("DEPRECATION")
+            v.put(MediaStore.MediaColumns.DATA, File(d, System.currentTimeMillis().toString() + "_" + n).absolutePath)
+            col = if (img) MediaStore.Images.Media.EXTERNAL_CONTENT_URI else if (vid) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Files.getContentUri("external")
+        }
+        val u = contentResolver.insert(col, v) ?: return null
+        contentResolver.openOutputStream(u)?.use { o -> tmp.inputStream().use { it.copyTo(o) } } ?: return null
+        tmp.delete()
+        return u
     }
 
     // Цвет строки состояния и системная тёмная тема — сайт управляет ими через TBBridge
@@ -161,6 +293,57 @@ class MainActivity : Activity() {
             try { TeamWidget.clearAuth(this@MainActivity) } catch (e: Throwable) {}
         }
 
+        // Номер установленной сборки: по нему сайт понимает, что умеет приложение
+        @JavascriptInterface
+        fun appVersion(): Int = BuildConfig.VERSION_CODE
+
+        @JavascriptInterface
+        fun updateApp() { try { Updater.manual(this@MainActivity) } catch (e: Throwable) { updateState("fail:" + e.message) } }
+
+        // true — чат сам двигает поле ввода вместе с клавиатурой
+        @JavascriptInterface
+        fun kbMode(over: Boolean) {
+            runOnUiThread { if (Build.VERSION.SDK_INT >= 30 && kbOver != over) { kbOver = over; root.requestApplyInsets() } }
+        }
+
+        @JavascriptInterface
+        fun haptic(kind: String) {
+            runOnUiThread {
+                val k = when (kind) {
+                    "long" -> HapticFeedbackConstants.LONG_PRESS
+                    "ok" -> if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY
+                    else -> if (Build.VERSION.SDK_INT >= 23) HapticFeedbackConstants.CONTEXT_CLICK else HapticFeedbackConstants.VIRTUAL_KEY
+                }
+                web.performHapticFeedback(k)
+            }
+        }
+
+        // Скачать в галерею (папка TileBuild). Ответ приходит в window.__saved(id, получилось)
+        @JavascriptInterface
+        fun save(id: String, src: String, name: String) {
+            thread {
+                val ok = try { store(src, name) != null } catch (e: Throwable) { false }
+                js("window.__saved&&__saved(" + org.json.JSONObject.quote(id) + "," + ok + ")")
+            }
+        }
+
+        // Поделиться в другом приложении (Telegram, Viber, почта)
+        @JavascriptInterface
+        fun share(src: String, name: String, text: String) {
+            thread {
+                try {
+                    val i = Intent(Intent.ACTION_SEND)
+                    if (src.isNotEmpty()) {
+                        val u = store(src, name) ?: throw Exception("save")
+                        i.type = contentResolver.getType(u) ?: "*/*"
+                        i.putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    } else i.type = "text/plain"
+                    if (text.isNotEmpty()) i.putExtra(Intent.EXTRA_TEXT, text)
+                    runOnUiThread { startActivity(Intent.createChooser(i, null)) }
+                } catch (e: Throwable) { js("window.__saved&&__saved('share',false)") }
+            }
+        }
+
         @JavascriptInterface
         fun bar(color: String, lightIcons: Boolean) {
             runOnUiThread {
@@ -168,6 +351,7 @@ class MainActivity : Activity() {
                     val c = Color.parseColor(color)
                     setBar(c, lightIcons)
                     web.setBackgroundColor(c)
+                    root.setBackgroundColor(c)
                     window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(c))
                     getSharedPreferences("tb", Context.MODE_PRIVATE).edit().putInt("bg", c).apply()
                 } catch (e: Exception) {}
@@ -200,12 +384,21 @@ class MainActivity : Activity() {
             pendingCallback?.invoke(pendingOrigin, grantResults.any { it == PackageManager.PERMISSION_GRANTED }, false)
             pendingCallback = null
         }
+        if (requestCode == 4) {
+            val r = pendingWeb; pendingWeb = null
+            if (r != null) { if (missing(r).isEmpty()) r.grant(r.resources) else r.deny() }
+        }
     }
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == 2) {
-            fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
+            var out: Array<Uri>? = null
+            if (resultCode == RESULT_OK && data != null) {
+                val c = data.clipData
+                out = if (c != null && c.itemCount > 0) Array(c.itemCount) { c.getItemAt(it).uri } else data.data?.let { arrayOf(it) }
+            }
+            fileCallback?.onReceiveValue(out)
             fileCallback = null
         } else {
             super.onActivityResult(requestCode, resultCode, data)

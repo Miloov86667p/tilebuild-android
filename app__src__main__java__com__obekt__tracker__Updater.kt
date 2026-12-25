@@ -30,6 +30,9 @@ object Updater {
     const val OFFSET = 1000
 
     @Volatile private var busy = false
+    @Volatile var byHand = false   // человек сам нажал «Обновить» в настройках
+
+    fun manual(ctx: Context) { byHand = true; busy = false; MainActivity.updateState("start"); maybeCheck(ctx, true) }
 
     fun maybeCheck(ctx: Context, force: Boolean = false) {
         val app = ctx.applicationContext
@@ -39,7 +42,7 @@ object Updater {
         busy = true
         sp.edit().putLong("last", now).apply()
         thread {
-            try { check(app) } catch (e: Throwable) {} finally { busy = false }
+            try { check(app) } catch (e: Throwable) { if (byHand) MainActivity.updateState("fail:" + (e.message ?: "нет связи")) } finally { busy = false }
         }
     }
 
@@ -55,19 +58,24 @@ object Updater {
 
     private fun check(ctx: Context) {
         val h = get(API)
-        if (h.responseCode != 200) return
+        if (h.responseCode != 200) { if (byHand) MainActivity.updateState("fail:сервер обновлений ответил " + h.responseCode); return }
         val j = JSONObject(h.inputStream.bufferedReader().readText())
         val build = Regex("build\\s+(\\d+)").find(j.optString("name"))?.groupValues?.get(1)?.toIntOrNull() ?: return
-        if (build + OFFSET <= BuildConfig.VERSION_CODE) return
+        if (build + OFFSET <= BuildConfig.VERSION_CODE) { if (byHand) { byHand = false; MainActivity.updateState("none") }; return }
         val sp = ctx.getSharedPreferences("tbu", Context.MODE_PRIVATE)
         // про эту сборку уже напоминали — не качаем и не напоминаем снова неделю
-        if (sp.getInt("nb", 0) == build && System.currentTimeMillis() - sp.getLong("nt", 0L) < QUIET) return
+        if (!byHand && sp.getInt("nb", 0) == build && System.currentTimeMillis() - sp.getLong("nt", 0L) < QUIET) return
         sp.edit().putInt("pb", build).apply()
         val assets = j.optJSONArray("assets") ?: return
         if (assets.length() == 0) return
         val url = assets.getJSONObject(0).getString("browser_download_url")
 
         if (Build.VERSION.SDK_INT >= 26 && !ctx.packageManager.canRequestPackageInstalls()) {
+            if (byHand) {
+                MainActivity.updateState("allow")
+                ctx.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                return
+            }
             sp.edit().putInt("nb", build).putLong("nt", System.currentTimeMillis()).apply()
             notify(
                 ctx, "Разрешите обновления TileBuild",
@@ -119,12 +127,20 @@ class InstallReceiver : BroadcastReceiver() {
             @Suppress("DEPRECATION")
             val c = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
             c.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (Updater.byHand) {
+                Updater.byHand = false
+                MainActivity.updateState("wait")
+                try { ctx.startActivity(c); return } catch (e: Throwable) {}
+            }
             val sp = ctx.getSharedPreferences("tbu", Context.MODE_PRIVATE)
             sp.edit().putInt("nb", sp.getInt("pb", 0)).putLong("nt", System.currentTimeMillis()).apply()
             Updater.notify(
                 ctx, "Доступно обновление TileBuild", "Нажмите, чтобы установить",
                 PendingIntent.getActivity(ctx, 12, c, PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0))
             )
+        } else if (st != PackageInstaller.STATUS_SUCCESS) {
+            Updater.byHand = false
+            MainActivity.updateState("fail:" + (intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: ("код " + st)))
         }
     }
 }

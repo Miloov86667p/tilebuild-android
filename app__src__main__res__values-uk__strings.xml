@@ -1,0 +1,5 @@
+<resources>
+    <string name="widget_desc">Хто зараз на зміні, скільки часу й на якому об’єкті</string>
+    <string name="light_desc">Графік світла за вашою адресою: чи є світло й до котрої</string>
+    <string name="refresh">Оновити</string>
+</resources>

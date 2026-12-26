@@ -11,4 +11,6 @@
     android:initialLayout="@layout/widget_light"
     android:previewImage="@drawable/light_preview"
     android:widgetCategory="home_screen"
+    android:configure="com.obekt.tracker.WidgetConfig"
+    android:widgetFeatures="reconfigurable|configuration_optional"
     android:description="@string/light_desc" />

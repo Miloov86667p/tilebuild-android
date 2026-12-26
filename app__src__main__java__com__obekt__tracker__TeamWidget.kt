@@ -60,7 +60,7 @@ class TeamWidget : AppWidgetProvider() {
         fun refreshAsync(ctx: Context, done: (() -> Unit)?) {
             val app = ctx.applicationContext
             thread {
-                try { update(app) } catch (e: Throwable) { fail(app, "Нет связи") }
+                try { update(app) } catch (e: Throwable) { try { redraw(app, W.t(app, "Нет связи", "Немає зв’язку")) } catch (x: Throwable) {} }
                 done?.invoke()
             }
         }
@@ -180,9 +180,10 @@ class TeamWidget : AppWidgetProvider() {
             }.sortedBy { it.start }
         }
 
-        fun dur(ms: Long): String {
+        fun dur(ctx: Context, ms: Long): String {
             val m = (ms / 60000L).coerceAtLeast(0L)
-            return if (m >= 60) (m / 60).toString() + " ч " + (m % 60).toString().padStart(2, '0') + " м" else "$m м"
+            val hh = W.t(ctx, " ч ", " год "); val mm = W.t(ctx, " м", " хв")
+            return if (m >= 60) (m / 60).toString() + hh + (m % 60).toString().padStart(2, '0') + mm else "$m$mm"
         }
 
         private fun hhmm(ctx: Context, t: Long): String =
@@ -190,119 +191,76 @@ class TeamWidget : AppWidgetProvider() {
 
         // ---------- отображение ----------
 
-        private fun base(ctx: Context): RemoteViews {
+        private fun sp(ctx: Context) = ctx.getSharedPreferences("tbw", Context.MODE_PRIVATE)
+        private fun last(ctx: Context): JSONArray? = try { sp(ctx).getString("last", null)?.let { JSONArray(it) } } catch (e: Throwable) { null }
+
+        /** Человек на смене: значок, объект и начало, сколько отработал, полоса за сегодня. */
+        fun person(ctx: Context, k: W.Look, o: JSONObject, wDp: Int, withBar: Boolean): RemoteViews {
+            val now = System.currentTimeMillis()
+            val start = o.getLong("start"); val out = o.optLong("out", 0L)
+            val nowM = W.mins(now).toFloat(); val zero = now - (nowM * 60000L).toLong() - now % 60000L
+            fun m(t: Long) = if (t < zero) 0f else W.mins(t).toFloat()
+            val from = (if (start < zero) java.text.SimpleDateFormat("dd.MM ", java.util.Locale.US).format(java.util.Date(start)) else "") + hhmm(ctx, start)
+            val sub = if (out > 0) W.t(ctx, "Вне объекта ", "Поза об’єктом ") + dur(ctx, now - out) + " · " + o.getString("site")
+                else o.getString("site") + W.t(ctx, " · с ", " · з ") + from
+            val bar = if (!withBar) null else W.bar(ctx, k, wDp, k.off,
+                listOf(W.Seg(m(start), nowM, W.AMBER)) + (if (out > 0) listOf(W.Seg(m(out), nowM, W.RED)) else emptyList()), nowM.toInt())
+            return W.row(ctx, k, R.drawable.ic_person, if (out > 0) 2 else 1, o.getString("name"), sub, dur(ctx, now - start), bar)
+        }
+
+        /** Вид целиком. inline — строки прямо внутри (для предпросмотра), иначе прокручиваемый список. */
+        fun render(ctx: Context, k: W.Look, wDp: Int, rows: JSONArray?, ts: Long, msg: String?, inline: Boolean = false): RemoteViews {
             val v = RemoteViews(ctx.packageName, R.layout.widget_tb)
-            val open = PendingIntent.getActivity(
-                ctx, 2, Intent(ctx, MainActivity::class.java),
-                PendingIntent.FLAG_UPDATE_CURRENT or (if (android.os.Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0)
-            )
-            v.setOnClickPendingIntent(R.id.body, open)
-            v.setOnClickPendingIntent(R.id.refresh, pi(ctx, 3, Intent(ctx, TeamWidget::class.java).setAction(ACT_REFRESH).putExtra("manual", true)))
+            W.back(v, k)
+            val n = rows?.length() ?: 0
+            val upd = if (rows == null) "" else if (msg.isNullOrEmpty()) W.t(ctx, "обновлено ", "оновлено ") + hhmm(ctx, ts)
+                else msg + W.t(ctx, " · данные на ", " · дані на ") + hhmm(ctx, ts)
+            v.setInt(R.id.refresh, "setColorFilter", k.soft)
+            v.removeAllViews(R.id.box)
+            v.setViewVisibility(R.id.head, if (n == 0) View.GONE else View.VISIBLE)
+            v.setViewVisibility(R.id.list, if (n == 0 || inline) View.GONE else View.VISIBLE)
+            v.setViewVisibility(R.id.box, if (n == 0 || inline) View.VISIBLE else View.GONE)
+            if (n > 0) {
+                v.setTextViewText(R.id.title, W.t(ctx, "На смене: ", "На зміні: ") + n); v.setTextColor(R.id.title, k.main)
+                v.setTextViewText(R.id.sub, upd); v.setTextColor(R.id.sub, k.soft)
+                if (inline) for (i in 0 until n) v.addView(R.id.box, person(ctx, k, rows!!.getJSONObject(i), wDp - 28, true))
+            } else if (rows == null) {
+                val r = W.row(ctx, k, R.drawable.ic_person, 0, "TileBuild", if (!msg.isNullOrEmpty()) msg else W.t(ctx, "Откройте приложение и войдите в аккаунт", "Відкрийте застосунок і увійдіть в акаунт"))
+                r.setInt(R.id.l_sub, "setMaxLines", 2); v.addView(R.id.box, r)
+            } else v.addView(R.id.box, W.row(ctx, k, R.drawable.ic_person, 0, W.t(ctx, "Никто не на смене", "Нікого немає на зміні"), upd))
             return v
         }
 
-        private fun push(ctx: Context, v: RemoteViews) {
-            val m = AppWidgetManager.getInstance(ctx)
-            val all = ids(ctx)
+        private fun show(ctx: Context, m: AppWidgetManager, all: IntArray, msg: String?) {
+            val rows = last(ctx); val ts = sp(ctx).getLong("lastTs", 0L)
+            val fl = PendingIntent.FLAG_UPDATE_CURRENT
+            val open = PendingIntent.getActivity(ctx, 2, Intent(ctx, MainActivity::class.java), fl or PendingIntent.FLAG_IMMUTABLE)
             for (id in all) {
-                val c = RemoteViews(v)
-                finish(ctx, c, id)
-                m.updateAppWidget(id, c)
+                val v = render(ctx, W.look(ctx, id), W.size(ctx, m, id).first, rows, ts, msg)
+                v.setOnClickPendingIntent(R.id.body, open)
+                v.setOnClickPendingIntent(R.id.refresh, pi(ctx, 3, Intent(ctx, TeamWidget::class.java).setAction(ACT_REFRESH).putExtra("manual", true)))
+                val si = Intent(ctx, TeamListService::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+                si.data = android.net.Uri.parse("tbw://list/$id")
+                v.setRemoteAdapter(R.id.list, si)
+                v.setPendingIntentTemplate(R.id.list, PendingIntent.getActivity(ctx, 4, Intent(ctx, MainActivity::class.java),
+                    fl or (if (android.os.Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)))
+                m.updateAppWidget(id, v)
             }
             if (all.isNotEmpty()) m.notifyAppWidgetViewDataChanged(all, R.id.list)
         }
 
-        /** Тема, прозрачность и прокручиваемый список для конкретного виджета. */
-        fun finish(ctx: Context, c: RemoteViews, id: Int) {
-            style(ctx, c, id)
-            val si = Intent(ctx, TeamListService::class.java)
-                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-            si.data = android.net.Uri.parse("tbw://list/$id")
-            c.setRemoteAdapter(R.id.list, si)
-            c.setPendingIntentTemplate(
-                R.id.list,
-                PendingIntent.getActivity(
-                    ctx, 4, Intent(ctx, MainActivity::class.java),
-                    PendingIntent.FLAG_UPDATE_CURRENT or (if (android.os.Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
-                )
-            )
-        }
-
-        fun isDark(ctx: Context, id: Int): Boolean {
-            val th = ctx.getSharedPreferences("tbw", Context.MODE_PRIVATE).getString("th_$id", "dark") ?: "dark"
-            val night = (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-                android.content.res.Configuration.UI_MODE_NIGHT_YES
-            return th == "dark" || (th == "auto" && night)
-        }
-
-        /** Тема и прозрачность отдельно для каждого виджета (настраиваются в WidgetConfig). */
-        fun style(ctx: Context, c: RemoteViews, id: Int) {
-            val sp = ctx.getSharedPreferences("tbw", Context.MODE_PRIVATE)
-            val th = sp.getString("th_$id", "dark") ?: "dark"
-            val op = sp.getInt("op_$id", 90).coerceIn(0, 100)
-            val night = (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-                android.content.res.Configuration.UI_MODE_NIGHT_YES
-            val dark = th == "dark" || (th == "auto" && night)
-            c.setImageViewResource(R.id.bg, if (dark) R.drawable.widget_bg_dark else R.drawable.widget_bg_light)
-            c.setInt(R.id.bg, "setImageAlpha", op * 255 / 100)
-            val main = if (dark) 0xFFFFFFFF.toInt() else 0xFF111827.toInt()
-            val soft = if (dark) 0xFF9AA6BD.toInt() else 0xFF5B6678.toInt()
-            c.setTextColor(R.id.title, main)
-            c.setTextColor(R.id.refresh, main)
-            c.setTextColor(R.id.sub, soft)
-            c.setTextColor(R.id.empty, if (dark) 0xFFC5CEDF.toInt() else 0xFF3B4658.toInt())
-            val rowBg = if (dark) R.drawable.row_dark else R.drawable.row_light
-            c.setInt(R.id.refresh, "setBackgroundResource", rowBg)
-        }
-
-        fun redraw(ctx: Context) {
-            val sp = ctx.getSharedPreferences("tbw", Context.MODE_PRIVATE)
-            val last = sp.getString("last", null)
-            val v = base(ctx)
-            if (last != null) draw(ctx, v, last, sp.getLong("lastTs", 0L)) else v.setTextViewText(R.id.title, "TileBuild")
-            push(ctx, v)
-        }
-
-        private fun fail(ctx: Context, msg: String) {
-            val v = base(ctx)
-            v.setTextViewText(R.id.sub, msg)
-            val old = ctx.getSharedPreferences("tbw", Context.MODE_PRIVATE).getString("last", null)
-            if (old == null) {
-                v.setTextViewText(R.id.title, "TileBuild")
-                v.setViewVisibility(R.id.empty, View.VISIBLE)
-                v.setTextViewText(R.id.empty, "Откройте приложение TileBuild один раз и войдите в аккаунт, и виджет подключится.")
-                v.setViewVisibility(R.id.list, View.GONE)
-            } else {
-                draw(ctx, v, old, null)
-                v.setTextViewText(R.id.sub, msg + " · данные на " + hhmm(ctx, ctx.getSharedPreferences("tbw", Context.MODE_PRIVATE).getLong("lastTs", 0L)))
-            }
-            push(ctx, v)
-        }
-
-        private fun draw(ctx: Context, v: RemoteViews, json: String, upd: Long?) {
-            val now = System.currentTimeMillis()
-            val a = JSONArray(json)
-            val n = a.length()
-            v.setTextViewText(R.id.title, if (n == 0) "Сейчас никто не на смене" else "На смене: $n")
-            v.setViewVisibility(R.id.empty, if (n == 0) View.VISIBLE else View.GONE)
-            v.setTextViewText(R.id.empty, "✓  Все смены закрыты")
-            if (upd != null) v.setTextViewText(R.id.sub, "обновлено " + hhmm(ctx, upd))
-            v.setViewVisibility(R.id.list, if (n == 0) View.GONE else View.VISIBLE)
-        }
+        fun redraw(ctx: Context, msg: String? = null) { show(ctx, AppWidgetManager.getInstance(ctx), ids(ctx), msg) }
 
         fun update(ctx: Context) {
             try { Updater.maybeCheck(ctx) } catch (e: Throwable) {}
             val a = readAuth(ctx)
-            if (a == null) { fail(ctx, ""); return }
+            if (a == null) { redraw(ctx); return }
             val rows = load(a)
-            if (rows == null) { fail(ctx, "Не удалось обновить"); return }
+            if (rows == null) { redraw(ctx, W.t(ctx, "Не удалось обновить", "Не вдалося оновити")); return }
             val arr = JSONArray()
             for (r in rows) arr.put(JSONObject().put("name", r.name).put("site", r.site).put("start", r.start).put("out", r.outSince))
-            val now = System.currentTimeMillis()
-            ctx.getSharedPreferences("tbw", Context.MODE_PRIVATE).edit().putString("last", arr.toString()).putLong("lastTs", now).apply()
-            val v = base(ctx)
-            draw(ctx, v, arr.toString(), now)
-            push(ctx, v)
+            sp(ctx).edit().putString("last", arr.toString()).putLong("lastTs", System.currentTimeMillis()).apply()
+            redraw(ctx)
         }
     }
 
@@ -314,14 +272,15 @@ class TeamWidget : AppWidgetProvider() {
         arm(ctx)
         WidgetWorker.schedule(ctx)
         // Сразу показываем последние данные, потом обновляем из сети
-        val v = base(ctx)
-        val sp = ctx.getSharedPreferences("tbw", Context.MODE_PRIVATE)
-        val last = sp.getString("last", null)
-        if (last != null) { draw(ctx, v, last, sp.getLong("lastTs", 0L)) } else { v.setTextViewText(R.id.title, "TileBuild"); v.setTextViewText(R.id.sub, "загрузка…") }
-        for (id in ids) { val c = RemoteViews(v); finish(ctx, c, id); m.updateAppWidget(id, c) }
-        m.notifyAppWidgetViewDataChanged(ids, R.id.list)
+        try { show(ctx, m, ids, if (last(ctx) == null) W.t(ctx, "Загружаю…", "Завантажую…") else null) } catch (e: Throwable) {}
         val pend = goAsync()
         refreshAsync(ctx) { pend.finish() }
+    }
+
+    override fun onDeleted(ctx: Context, ids: IntArray) { W.forget(ctx, ids) }
+
+    override fun onAppWidgetOptionsChanged(ctx: Context, m: AppWidgetManager, id: Int, o: android.os.Bundle) {
+        try { show(ctx, m, intArrayOf(id), null) } catch (e: Throwable) {}
     }
 
     override fun onReceive(ctx: Context, intent: Intent) {

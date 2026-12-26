@@ -11,7 +11,7 @@ android {
         targetSdk = 34
         // Номер сборки берётся из GitHub (run_number + 1000), чтобы приложение само узнавало о новых версиях
         versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1) + 1000
-        versionName = "2.3"
+        versionName = "2.4"
         // Адрес сайта TileBuild (если сайт переедет, замените здесь)
         buildConfigField("String", "SITE_URL", "\"https://tilebuild.web.app/\"")
     }
@@ -31,6 +31,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+    // Снимки виджетов для проверки (в приложение не попадают)
+    testOptions { unitTests { isIncludeAndroidResources = true } }
 }
 
 // Push-уведомления включаются, когда рядом лежит google-services.json
@@ -42,4 +44,6 @@ dependencies {
     implementation("com.google.firebase:firebase-messaging")
     implementation("androidx.work:work-runtime-ktx:2.9.0")
     implementation("androidx.annotation:annotation:1.8.0")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.13")
 }

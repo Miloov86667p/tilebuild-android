@@ -341,6 +341,18 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun saveAuth(json: String) {
             try { TeamWidget.saveAuth(this@MainActivity, json) } catch (e: Throwable) {}
+            // виджеты говорят на том же языке, что и программа
+            runOnUiThread {
+                try {
+                    web.evaluateJavascript("(function(){try{return localStorage.getItem('tb.lang')||''}catch(e){return ''}})()") { r ->
+                        val l = (r ?: "").trim('"'); val p = W.prefs(this@MainActivity)
+                        if (l in listOf("", "ru", "uk") && l != (p.getString("lang", "") ?: "")) {
+                            p.edit().putString("lang", l).apply()
+                            try { TeamWidget.redraw(this@MainActivity); LightWidget.draw(this@MainActivity) } catch (e: Throwable) {}
+                        }
+                    }
+                } catch (e: Throwable) {}
+            }
         }
 
         @JavascriptInterface

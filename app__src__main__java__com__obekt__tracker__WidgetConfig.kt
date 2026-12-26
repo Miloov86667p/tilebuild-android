@@ -2,8 +2,8 @@ package com.obekt.tracker
 
 import android.app.Activity
 import android.appwidget.AppWidgetManager
-import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -16,11 +16,11 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
+import org.json.JSONArray
+import org.json.JSONObject
 
-/** Настройки виджета: тема и непрозрачность, с предпросмотром на ваших обоях. */
+/** Настройки виджетов: тема, непрозрачность, а для графика света ещё адреса и завтрашний день. Сверху настоящий вид на ваших обоях. */
 class WidgetConfig : Activity() {
-
-    private val themes = listOf("dark" to "Тёмная", "light" to "Светлая", "auto" to "Как в телефоне")
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -28,135 +28,155 @@ class WidgetConfig : Activity() {
             ?: AppWidgetManager.INVALID_APPWIDGET_ID
         setResult(RESULT_CANCELED, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id))
         if (id == AppWidgetManager.INVALID_APPWIDGET_ID) { finish(); return }
+        val cls = try { AppWidgetManager.getInstance(this).getAppWidgetInfo(id)?.provider?.className } catch (e: Throwable) { null }
+        build(id, cls == LightWidget::class.java.name)
+    }
 
-        val sp = getSharedPreferences("tbw", Context.MODE_PRIVATE)
-        var th = sp.getString("th_$id", "dark") ?: "dark"
-        var op = sp.getInt("op_$id", 90).coerceIn(0, 100)
+    fun build(id: Int, light: Boolean) {
+        fun t(ru: String, uk: String) = W.t(this, ru, uk)
+        val cur = W.look(this, id)
+        var th = cur.th; var op = cur.op; var next = cur.next; var all = true
+        val hide = cur.hide.toMutableSet()
+        val doc = LightWidget.doc(this)
+        val adr = doc?.optJSONArray("list")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } } ?: emptyList()
+        hide.retainAll(adr.map { it.optString("id") }.toSet())
+
         val d = resources.displayMetrics.density
         fun dp(x: Int) = (x * d).toInt()
         fun box(color: Int, r: Int) = GradientDrawable().apply { setColor(color); cornerRadius = r * d }
-        val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-            android.content.res.Configuration.UI_MODE_NIGHT_YES
-
-        fun tv(t: String, size: Float, color: Int, bold: Boolean = false) = TextView(this).apply {
-            text = t; textSize = size; setTextColor(color)
-            if (bold) setTypeface(null, Typeface.BOLD)
+        fun tv(s: String, size: Float, color: Int = Color.WHITE, bold: Boolean = false) = TextView(this).apply {
+            text = s; textSize = size; setTextColor(color); if (bold) setTypeface(null, Typeface.BOLD)
         }
+        val fill = ViewGroup.LayoutParams.MATCH_PARENT; val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
+        val grey = Color.parseColor("#3A3B41"); val dim = Color.parseColor("#A3A4AC"); val ink = Color.parseColor("#231800")
 
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.setPadding(dp(16), dp(48), dp(16), dp(24))
+        root.addView(tv(t("Настройки виджета", "Налаштування віджета"), 22f, Color.WHITE, true).apply { setPadding(dp(4), 0, 0, dp(14)); setShadowLayer(8f, 0f, 1f, 0x99000000.toInt()) })
 
-        root.addView(tv("Настройки виджета", 24f, Color.WHITE, true).apply { setPadding(dp(8), 0, 0, dp(14)) })
+        val prev = FrameLayout(this)
+        root.addView(prev, LinearLayout.LayoutParams(fill, dp(if (light) 300 else 224)))
+        val wDp = (resources.displayMetrics.widthPixels / d).toInt() - 32
 
-        // ----- предпросмотр -----
-        val prevWrap = FrameLayout(this)
-        prevWrap.setPadding(dp(8), dp(8), dp(8), dp(8))
-        val card = LinearLayout(this)
-        card.orientation = LinearLayout.VERTICAL
-        card.setPadding(dp(14), dp(12), dp(14), dp(14))
-        val pTitle = tv("На смене: 2", 17f, Color.WHITE, true)
-        val pSub = tv("обновлено 22:41", 11f, Color.WHITE)
-        val pR1 = tv("Иван Петренко\nул. Садовая · 2 ч 15 м", 13f, Color.WHITE)
-        val pR2 = tv("⚠ Олег Коваль\nпр. Мира · 1 ч 05 м · вне объекта 40 м", 13f, Color.WHITE)
-        pR1.setPadding(0, dp(8), 0, 0); pR2.setPadding(0, dp(8), 0, 0)
-        card.addView(pTitle); card.addView(pSub); card.addView(pR1); card.addView(pR2)
-        prevWrap.addView(card, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        root.addView(prevWrap, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-
-        // ----- панель настроек -----
         val panel = LinearLayout(this)
         panel.orientation = LinearLayout.VERTICAL
-        panel.setPadding(dp(20), dp(18), dp(20), dp(20))
-        panel.background = box(Color.argb(235, 28, 29, 33), 28)
+        panel.setPadding(dp(18), dp(16), dp(18), dp(18))
+        panel.background = box(Color.argb(240, 21, 21, 24), 24)
 
-        panel.addView(tv("Тема", 17f, Color.WHITE))
-        val chips = LinearLayout(this)
-        chips.orientation = LinearLayout.HORIZONTAL
-        chips.setPadding(0, dp(10), 0, dp(6))
-        val chipViews = ArrayList<TextView>()
-
-        val valueTxt = tv("", 17f, Color.parseColor("#7FA8FF"))
-        val sb = SeekBar(this)
-
+        val paint = ArrayList<() -> Unit>()
         fun render() {
-            val dark = th == "dark" || (th == "auto" && night)
-            val bg = if (dark) Color.parseColor("#151C2B") else Color.parseColor("#F4F6FA")
-            card.background = box(Color.argb(op * 255 / 100, Color.red(bg), Color.green(bg), Color.blue(bg)), 22)
-            val main = if (dark) Color.WHITE else Color.parseColor("#111827")
-            val soft = if (dark) Color.parseColor("#9AA6BD") else Color.parseColor("#5B6678")
-            pTitle.setTextColor(main); pR1.setTextColor(main); pR2.setTextColor(main); pSub.setTextColor(soft)
-            valueTxt.text = "$op%"
-            for ((i, c) in chipViews.withIndex()) {
-                val on = themes[i].first == th
-                c.background = box(if (on) Color.parseColor("#3D6BFF") else Color.parseColor("#3A3B41"), 20)
-                c.setTextColor(Color.WHITE)
+            for (f in paint) f()
+            prev.removeAllViews()
+            try {
+                val k = W.look(this, th, op, hide, next)
+                val v = if (light) LightWidget.render(this, k, wDp, 300, if (adr.isEmpty()) sampleLight() else doc, null)
+                    else TeamWidget.render(this, k, wDp, sampleTeam(), System.currentTimeMillis(), null, true)
+                prev.addView(v.apply(applicationContext, prev), FrameLayout.LayoutParams(fill, fill))
+            } catch (e: Throwable) {}
+        }
+
+        /** Ряд кнопок: выбранная жёлтая. */
+        fun chip(s: String, on: () -> Boolean, tap: () -> Unit) = tv(s, 14f).apply {
+            gravity = Gravity.CENTER; setPadding(dp(8), dp(12), dp(8), dp(12)); maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            setOnClickListener { tap(); render() }
+            paint.add { background = box(if (on()) W.AMBER else grey, 14); setTextColor(if (on()) ink else Color.WHITE) }
+        }
+        fun head(s: String, top: Int) = tv(s, 16f, Color.WHITE, true).apply { setPadding(0, dp(top), 0, dp(10)) }
+
+        /** Строка с переключателем. */
+        fun toggle(s: String, sub: String, on: () -> Boolean, tap: () -> Unit) {
+            val r = LinearLayout(this); r.gravity = Gravity.CENTER_VERTICAL; r.setPadding(0, dp(12), 0, 0)
+            val tx = LinearLayout(this); tx.orientation = LinearLayout.VERTICAL
+            tx.addView(tv(s, 16f)); tx.addView(tv(sub, 12f, dim))
+            r.addView(tx, LinearLayout.LayoutParams(0, wrap, 1f))
+            val track = FrameLayout(this); val knob = View(this)
+            track.addView(knob, FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER_VERTICAL))
+            r.addView(track, LinearLayout.LayoutParams(dp(50), dp(30)).apply { leftMargin = dp(12) })
+            r.isClickable = true; r.minimumHeight = dp(48)
+            r.setOnClickListener { tap(); render() }
+            paint.add {
+                track.background = box(if (on()) W.AMBER else grey, 15); knob.background = box(Color.WHITE, 11)
+                (knob.layoutParams as FrameLayout.LayoutParams).leftMargin = dp(if (on()) 24 else 4); knob.requestLayout()
+                r.contentDescription = s + ": " + (if (on()) t("включено", "увімкнено") else t("выключено", "вимкнено"))
             }
+            panel.addView(r)
         }
 
-        for ((i, p) in themes.withIndex()) {
-            val c = tv(p.second, 14f, Color.WHITE)
-            c.gravity = Gravity.CENTER
-            c.setPadding(dp(8), dp(11), dp(8), dp(11))
-            c.setOnClickListener { th = p.first; render() }
-            chipViews.add(c)
-            val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-            if (i > 0) lp.leftMargin = dp(8)
-            chips.addView(c, lp)
+        panel.addView(head(t("Тема", "Тема"), 0))
+        val row = LinearLayout(this)
+        listOf("auto" to t("Как в телефоне", "Як у телефоні"), "dark" to t("Тёмная", "Темна"), "light" to t("Светлая", "Світла")).forEachIndexed { i, p ->
+            row.addView(chip(p.second, { th == p.first }) { th = p.first }, LinearLayout.LayoutParams(0, wrap, if (i == 0) 1.5f else 1f).apply { if (i > 0) leftMargin = dp(8) })
         }
-        panel.addView(chips)
+        panel.addView(row)
 
-        val hdr = LinearLayout(this)
-        hdr.orientation = LinearLayout.HORIZONTAL
-        hdr.gravity = Gravity.CENTER_VERTICAL
-        hdr.setPadding(0, dp(14), 0, dp(4))
-        val ht = tv("Непрозрачность", 17f, Color.WHITE)
-        hdr.addView(ht, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        hdr.addView(valueTxt)
-        panel.addView(hdr)
-
-        sb.max = 100
-        sb.progress = op
+        val h = LinearLayout(this); h.gravity = Gravity.CENTER_VERTICAL
+        h.addView(head(t("Непрозрачность фона", "Непрозорість фону"), 16), LinearLayout.LayoutParams(0, wrap, 1f))
+        val pct = tv("", 16f, W.AMBER, true); h.addView(pct); paint.add { pct.text = "$op%" }
+        panel.addView(h)
+        val sb = SeekBar(this)
+        sb.max = 100; sb.progress = op
+        sb.progressTintList = ColorStateList.valueOf(W.AMBER); sb.thumbTintList = ColorStateList.valueOf(W.AMBER)
         sb.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(s: SeekBar, p: Int, u: Boolean) { op = p; render() }
             override fun onStartTrackingTouch(s: SeekBar) {}
             override fun onStopTrackingTouch(s: SeekBar) {}
         })
-        panel.addView(sb, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        panel.addView(tv("0% — виден только текст, 100% — сплошной фон", 12f, Color.parseColor("#9AA0AC")).apply { setPadding(0, dp(2), 0, 0) })
+        panel.addView(sb, LinearLayout.LayoutParams(fill, dp(36)))
 
-        val lpPanel = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        lpPanel.topMargin = dp(14)
-        root.addView(panel, lpPanel)
-
-        // ----- кнопки -----
-        val bar = LinearLayout(this)
-        bar.orientation = LinearLayout.HORIZONTAL
-        bar.gravity = Gravity.CENTER
-        bar.setPadding(dp(4), dp(4), dp(4), dp(4))
-        bar.background = box(Color.argb(240, 36, 37, 42), 40)
-        fun btn(t: String, bold: Boolean, onClick: () -> Unit) = tv(t, 17f, Color.WHITE, bold).apply {
-            gravity = Gravity.CENTER
-            setPadding(dp(26), dp(15), dp(26), dp(15))
-            setOnClickListener { onClick() }
+        if (light) {
+            if (adr.size > 1) {
+                panel.addView(head(t("Какие адреса показывать", "Які адреси показувати"), 14))
+                adr.forEachIndexed { i, a ->
+                    val k = a.optString("id")
+                    panel.addView(chip(LightWidget.nameOf(a), { k !in hide }) { if (k in hide) hide.remove(k) else if (hide.size < adr.size - 1) hide.add(k) },
+                        LinearLayout.LayoutParams(fill, wrap).apply { if (i > 0) topMargin = dp(8) })
+                }
+            }
+            toggle(t("График на завтра", "Графік на завтра"), t("Если виджету хватает высоты", "Якщо віджету вистачає висоти"), { next }) { next = !next }
         }
-        bar.addView(btn("Отменить", false) { finish() })
-        bar.addView(View(this).apply { setBackgroundColor(Color.parseColor("#55FFFFFF")) }, LinearLayout.LayoutParams(dp(1), dp(22)))
-        bar.addView(btn("Сохранить", true) {
-            sp.edit().putString("th_$id", th).putInt("op_$id", op).apply()
-            TeamWidget.redraw(applicationContext)
+        toggle(t("Одинаковый вид у всех виджетов", "Однаковий вигляд усіх віджетів"), t("Тема и фон для виджетов TileBuild", "Тема й фон для віджетів TileBuild"), { all }) { all = !all }
+        root.addView(panel, LinearLayout.LayoutParams(fill, wrap).apply { topMargin = dp(14) })
+
+        val bar = LinearLayout(this)
+        fun btn(s: String, bg: Int, fg: Int, tap: () -> Unit) = tv(s, 16f, fg, true).apply {
+            gravity = Gravity.CENTER; setPadding(dp(8), dp(15), dp(8), dp(15)); background = box(bg, 16); setOnClickListener { tap() }
+        }
+        bar.addView(btn(t("Отмена", "Скасувати"), Color.argb(240, 42, 43, 48), Color.WHITE) { finish() }, LinearLayout.LayoutParams(0, wrap, 1f))
+        bar.addView(btn(t("Сохранить", "Зберегти"), W.AMBER, ink) {
+            val e = W.prefs(this).edit()
+            val to = if (all) (TeamWidget.ids(this) + LightWidget.ids(this)).toSet() + id else setOf(id)
+            for (i in to) e.putString("th_$i", th).putInt("op_$i", op)
+            if (light) e.putStringSet("hide_$id", hide.toSet()).putBoolean("next_$id", next)
+            e.apply()
+            try { TeamWidget.redraw(applicationContext) } catch (x: Throwable) {}
+            try { LightWidget.draw(applicationContext); if (light) { LightWidget.arm(applicationContext); LightWidget.refreshAsync(applicationContext, null) } } catch (x: Throwable) {}
             setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id))
             finish()
-        })
-        val lpBar = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        lpBar.gravity = Gravity.CENTER_HORIZONTAL
-        lpBar.topMargin = dp(20)
-        root.addView(bar, lpBar)
+        }, LinearLayout.LayoutParams(0, wrap, 1f).apply { leftMargin = dp(10) })
+        root.addView(bar, LinearLayout.LayoutParams(fill, wrap).apply { topMargin = dp(14) })
 
         render()
         val sv = ScrollView(this)
         sv.isFillViewport = true
         sv.addView(root)
         setContentView(sv)
+    }
+
+    private fun sampleTeam(): JSONArray {
+        val now = System.currentTimeMillis(); val h = 3600000L
+        return JSONArray()
+            .put(JSONObject().put("name", "Иван Петренко").put("site", W.t(this, "Объект 1", "Об’єкт 1")).put("start", now - 5 * h).put("out", 0L))
+            .put(JSONObject().put("name", "Олег Коваль").put("site", W.t(this, "Объект 2", "Об’єкт 2")).put("start", now - 4 * h).put("out", now - 40 * 60000L))
+    }
+
+    private fun sampleLight(): JSONObject {
+        val f = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).also { it.timeZone = java.util.TimeZone.getTimeZone("Europe/Kiev") }
+        val now = System.currentTimeMillis()
+        val a = "1".repeat(16) + "0".repeat(8) + "1".repeat(24)
+        val days = JSONObject().put(f.format(java.util.Date(now)), a).put(f.format(java.util.Date(now + 86400000L)), a)
+        return JSONObject().put("list", JSONArray().put(JSONObject().put("id", "a").put("name", W.t(this, "Дом", "Дім"))))
+            .put("d", JSONObject().put("a", JSONObject().put("g", "1").put("days", days)))
     }
 }

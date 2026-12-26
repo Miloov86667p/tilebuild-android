@@ -78,6 +78,17 @@ class WidgetShot {
         W.prefs(ctx).edit().putString("lang", "ru").apply()
     }
 
+    /** «Авто»: один и тот же виджет телефон сам показывает светлым или тёмным. */
+    @Test fun auto() {
+        val now = System.currentTimeMillis(); val k = W.look(ctx, "auto", 94)
+        for ((n, r) in listOf("t" to TeamWidget.render(ctx, k, 314, team(2), now, null, true), "l" to LightWidget.render(ctx, k, 314, 184, light(), null)))
+            for (night in listOf(true, false)) {
+                val c = android.content.res.Configuration(ctx.resources.configuration)
+                c.uiMode = (c.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or (if (night) android.content.res.Configuration.UI_MODE_NIGHT_YES else android.content.res.Configuration.UI_MODE_NIGHT_NO)
+                val x = ctx.createConfigurationContext(c); val p = FrameLayout(x); p.addView(r.apply(x, p)); save(p, 314, 200, "a_" + n + (if (night) "_night" else "_day"))
+            }
+    }
+
     @Test fun config() {
         ctx.getSharedPreferences("tbl", Context.MODE_PRIVATE).edit().putString("doc", light().toString()).apply()
         for (l in listOf(true, false)) {

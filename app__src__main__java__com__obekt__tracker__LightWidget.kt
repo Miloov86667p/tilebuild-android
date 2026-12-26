@@ -172,7 +172,7 @@ class LightWidget : AppWidgetProvider() {
 
         fun render(ctx: Context, k: W.Look, wd: Int, hd: Int, doc: JSONObject?, msg: String?): RemoteViews {
             val v = RemoteViews(ctx.packageName, R.layout.widget_light)
-            W.back(v, k)
+            W.back(ctx, v, k)
             v.removeAllViews(R.id.l_rows)
             val all = doc?.optJSONArray("list"); val data = doc?.optJSONObject("d")
             val every = if (all == null) emptyList() else (0 until all.length()).map { all.getJSONObject(it) }
@@ -194,11 +194,11 @@ class LightWidget : AppWidgetProvider() {
             val next = k.next && room >= show.size * 84 + tm.count { it != null } * 58
             show.forEachIndexed { i, a ->
                 val st = state(ctx, data?.optJSONObject(a.optString("id")), nameOf(a))
-                val r = W.row(ctx, k, R.drawable.ic_bolt, st.color, st.title, st.sub, null, days(a, now)?.let { bar(ctx, it, k, wd - 28, W.mins(now, KYIV)) })
+                val r = W.row(ctx, k, R.drawable.ic_bolt, st.color, st.title, st.sub, null, days(a, now)?.let { s -> { q: W.Look -> bar(ctx, s, q, wd - 28, W.mins(now, KYIV)) } })
                 val z = tm[i]
                 if (next && z != null) {
-                    r.setViewVisibility(R.id.l_next, android.view.View.VISIBLE); r.setTextViewText(R.id.l_next, tomorrow(ctx, z)); r.setTextColor(R.id.l_next, k.soft)
-                    r.setViewVisibility(R.id.l_bar2, android.view.View.VISIBLE); r.setImageViewBitmap(R.id.l_bar2, bar(ctx, z, k, wd - 28, -1))
+                    r.setViewVisibility(R.id.l_next, android.view.View.VISIBLE); r.setTextViewText(R.id.l_next, tomorrow(ctx, z)); W.color(r, R.id.l_next, k) { it.soft }
+                    r.setViewVisibility(R.id.l_bar2, android.view.View.VISIBLE); W.pic(r, R.id.l_bar2, k) { q -> bar(ctx, z, q, wd - 28, -1) }
                 }
                 v.addView(R.id.l_rows, r)
             }

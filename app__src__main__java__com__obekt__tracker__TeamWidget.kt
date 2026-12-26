@@ -203,26 +203,26 @@ class TeamWidget : AppWidgetProvider() {
             val from = (if (start < zero) java.text.SimpleDateFormat("dd.MM ", java.util.Locale.US).format(java.util.Date(start)) else "") + hhmm(ctx, start)
             val sub = if (out > 0) W.t(ctx, "Вне объекта ", "Поза об’єктом ") + dur(ctx, now - out) + " · " + o.getString("site")
                 else o.getString("site") + W.t(ctx, " · с ", " · з ") + from
-            val bar = if (!withBar) null else W.bar(ctx, k, wDp, k.off,
-                listOf(W.Seg(m(start), nowM, W.AMBER)) + (if (out > 0) listOf(W.Seg(m(out), nowM, W.RED)) else emptyList()), nowM.toInt())
+            val bar: ((W.Look) -> android.graphics.Bitmap)? = if (!withBar) null else { q -> W.bar(ctx, q, wDp, q.off,
+                listOf(W.Seg(m(start), nowM, W.AMBER)) + (if (out > 0) listOf(W.Seg(m(out), nowM, W.RED)) else emptyList()), nowM.toInt()) }
             return W.row(ctx, k, R.drawable.ic_person, if (out > 0) 2 else 1, o.getString("name"), sub, dur(ctx, now - start), bar)
         }
 
         /** Вид целиком. inline — строки прямо внутри (для предпросмотра), иначе прокручиваемый список. */
         fun render(ctx: Context, k: W.Look, wDp: Int, rows: JSONArray?, ts: Long, msg: String?, inline: Boolean = false): RemoteViews {
             val v = RemoteViews(ctx.packageName, R.layout.widget_tb)
-            W.back(v, k)
+            W.back(ctx, v, k)
             val n = rows?.length() ?: 0
             val upd = if (rows == null) "" else if (msg.isNullOrEmpty()) W.t(ctx, "обновлено ", "оновлено ") + hhmm(ctx, ts)
                 else msg + W.t(ctx, " · данные на ", " · дані на ") + hhmm(ctx, ts)
-            v.setInt(R.id.refresh, "setColorFilter", k.soft)
+            W.tint(v, R.id.refresh, k) { it.soft }
             v.removeAllViews(R.id.box)
             v.setViewVisibility(R.id.head, if (n == 0) View.GONE else View.VISIBLE)
             v.setViewVisibility(R.id.list, if (n == 0 || inline) View.GONE else View.VISIBLE)
             v.setViewVisibility(R.id.box, if (n == 0 || inline) View.VISIBLE else View.GONE)
             if (n > 0) {
-                v.setTextViewText(R.id.title, W.t(ctx, "На смене: ", "На зміні: ") + n); v.setTextColor(R.id.title, k.main)
-                v.setTextViewText(R.id.sub, upd); v.setTextColor(R.id.sub, k.soft)
+                v.setTextViewText(R.id.title, W.t(ctx, "На смене: ", "На зміні: ") + n); W.color(v, R.id.title, k) { it.main }
+                v.setTextViewText(R.id.sub, upd); W.color(v, R.id.sub, k) { it.soft }
                 if (inline) for (i in 0 until n) v.addView(R.id.box, person(ctx, k, rows!!.getJSONObject(i), wDp - 28, true))
             } else if (rows == null) {
                 val r = W.row(ctx, k, R.drawable.ic_person, 0, "TileBuild", if (!msg.isNullOrEmpty()) msg else W.t(ctx, "Откройте приложение и войдите в аккаунт", "Відкрийте застосунок і увійдіть в акаунт"))

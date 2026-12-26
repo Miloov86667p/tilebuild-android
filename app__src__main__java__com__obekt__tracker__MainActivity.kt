@@ -66,9 +66,10 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         inst = this
-        val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        // Цвет, который сайт запомнил для текущей темы (чтобы при запуске и перезагрузке не мигал белый фон)
-        val savedBg = getSharedPreferences("tb", Context.MODE_PRIVATE).getInt("bg", if (night) Color.BLACK else Color.parseColor("#F3F0EA"))
+        // Фон сразу по теме: выбранной в программе или, если там «Авто», по теме телефона (чтобы при запуске не мигал чужой цвет)
+        wasNight = isNight()
+        val th = getSharedPreferences("tb", Context.MODE_PRIVATE).getString("theme", "auto")
+        val savedBg = if (th == "dark" || (th != "light" && wasNight)) Color.BLACK else Color.parseColor("#F3F0EA")
         setBar(savedBg, savedBg != Color.BLACK)
         window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(savedBg))
         askStartupPermissions()
@@ -88,6 +89,8 @@ class MainActivity : Activity() {
         web.settings.mediaPlaybackRequiresUserGesture = false
 
         web.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) = camFile(request.url)
+
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url
                 if (url.host == Uri.parse(appUrl).host) return false
@@ -130,10 +133,42 @@ class MainActivity : Activity() {
                 }
             }
         }
+        try {
+            android.webkit.ServiceWorkerController.getInstance().setServiceWorkerClient(object : android.webkit.ServiceWorkerClient() {
+                override fun shouldInterceptRequest(request: WebResourceRequest) = camFile(request.url)
+            })
+        } catch (e: Throwable) {}
+        CamActivity.clean(this)
+        // Камеру готовим заранее, чтобы она открывалась сразу
+        web.postDelayed({ try { androidx.camera.lifecycle.ProcessCameraProvider.getInstance(applicationContext) } catch (e: Throwable) {} }, 3000)
         if (appUrl.contains("ВАШ-САЙТ")) {
             web.loadData("<h3 style='font-family:sans-serif;padding:24px'>Не указан адрес сайта. Впишите его в app/build.gradle.kts (SITE_URL) и соберите приложение заново.</h3>", "text/html; charset=utf-8", "UTF-8")
         } else web.loadUrl(appUrl)
     }
+
+    private var wasNight = false
+    private fun isNight(c: Configuration = resources.configuration) = (c.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+    // Тема телефона сменилась: страница перекрашивается сразу, без перезагрузки; виджеты тоже
+    override fun onConfigurationChanged(c: Configuration) {
+        super.onConfigurationChanged(c)
+        val n = isNight(c)
+        if (n == wasNight) return
+        wasNight = n
+        js("window.__theme&&__theme()")
+        try { TeamWidget.redraw(this) } catch (e: Throwable) {}
+        try { LightWidget.draw(this) } catch (e: Throwable) {}
+    }
+
+    // Снимок из камеры приложения страница забирает по адресу <сайт>/__cam/<имя>
+    private fun camFile(u: Uri): android.webkit.WebResourceResponse? {
+        if (u.host != Uri.parse(appUrl).host || u.path?.startsWith(CamActivity.PATH) != true) return null
+        val f = CamActivity.file(this, u)
+            ?: return android.webkit.WebResourceResponse("text/plain", null, 404, "Not Found", emptyMap(), java.io.ByteArrayInputStream(ByteArray(0)))
+        return android.webkit.WebResourceResponse(CamActivity.mime(f.name), null, 200, "OK", mapOf("Cache-Control" to "no-store", "Content-Length" to f.length().toString()), f.inputStream())
+    }
+
+    private var camId = ""
 
     override fun onResume() {
         super.onResume()
@@ -306,7 +341,26 @@ class MainActivity : Activity() {
 
     inner class Bridge {
         @JavascriptInterface
-        fun isDark(): Boolean = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        fun isDark(): Boolean = isNight()
+
+        // Какая тема выбрана в программе: auto, light или dark
+        @JavascriptInterface
+        fun theme(mode: String) { if (mode in listOf("auto", "light", "dark")) getSharedPreferences("tb", Context.MODE_PRIVATE).edit().putString("theme", mode).apply() }
+
+        // Камера приложения. Ответ приходит в window.__cam(id, json): {"f":[{"n":имя,"t":тип}],"g":из галереи} или {"err":…}; пусто — человек закрыл
+        @JavascriptInterface
+        fun camera(id: String, cfg: String) {
+            runOnUiThread {
+                try {
+                    val j = org.json.JSONObject(cfg)
+                    camId = id
+                    startActivityForResult(Intent(this@MainActivity, CamActivity::class.java)
+                        .putExtra("multi", j.optBoolean("multi")).putExtra("max", j.optInt("max", 1))
+                        .putExtra("video", j.optBoolean("video")).putExtra("uk", j.optString("lang") == "uk"), 5)
+                    overridePendingTransition(android.R.anim.fade_in, 0)
+                } catch (e: Throwable) { js("window.__cam&&__cam(" + org.json.JSONObject.quote(id) + ",'{\"err\":\"open\"}')") }
+            }
+        }
 
         // Токен push-уведомлений (пусто, пока он не получен)
         @JavascriptInterface
@@ -486,6 +540,9 @@ class MainActivity : Activity() {
             }
             fileCallback?.onReceiveValue(out)
             fileCallback = null
+        } else if (requestCode == 5) {
+            val r = (if (resultCode == RESULT_OK) data?.getStringExtra("r") else null) ?: ""
+            js("window.__cam&&__cam(" + org.json.JSONObject.quote(camId) + "," + org.json.JSONObject.quote(r) + ")")
         } else {
             super.onActivityResult(requestCode, resultCode, data)
         }

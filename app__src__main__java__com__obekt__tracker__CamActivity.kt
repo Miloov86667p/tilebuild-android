@@ -280,7 +280,8 @@ class CamActivity : Activity(), LifecycleOwner {
 
     private fun open() {
         deny.visibility = View.GONE
-        if (lenses.isEmpty()) lenses = try { Lenses.read(cm()) } catch (e: Throwable) { emptyList() }
+        lenses = try { val r = Lenses.read(cm()); val o = "1"; val ins = if (Build.VERSION.SDK_INT >= 28) cm().getCameraCharacteristics(o).physicalCameraIds.sorted() else emptyList(); android.util.Log.i("TBLENS", "real " + r.joinToString { it.open + "/" + it.phys + "=" + it.x } + " inside1 " + ins + " jpeg " + ins.map { Lenses.sizes(cm(), it, true).take(4) }); val m = r.first { it.x == 1f }
+            listOf(Lens(ins[1], o, ins[1], 13f, 1f, 30f, 0.6f), Lens(m.id, m.open, m.phys, m.mm, m.focal, 5f, 1f), Lens(ins[0], o, ins[0], 70f, 50f, 3f, 3f), Lens("t5", o, null, 120f, 60f, 3f, 5f), Lens("77", o, "77", 240f, 70f, 3f, 10f)) } catch (e: Throwable) { android.util.Log.i("TBLENS", "err " + e); emptyList() }
         val f = ProcessCameraProvider.getInstance(this)
         f.addListener({ try { prov = f.get(); bind() } catch (e: Throwable) { fail() } }, mainExecutor())
     }
@@ -371,6 +372,7 @@ class CamActivity : Activity(), LifecycleOwner {
      * Настройки для этого в библиотеке нет, поэтому меняем её внутренний признак; не вышло — работает обычный режим.
      */
     private fun hints(p: ProcessCameraProvider, id: String, on: Boolean) {
+        main.post { android.util.Log.i("TBLENS", "HINTS id " + id + " on " + on + " plans " + plans?.keys + " muted " + muted.size) }
         val map = plans ?: run {
             var row: List<Any> = listOf(p); val seen = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Any, Boolean>()); var hit: Map<*, *>? = null
             for (step in 0..4) {
@@ -433,6 +435,8 @@ class CamActivity : Activity(), LifecycleOwner {
         if (front || busy || rec != null || swapping || lenses.size < 2) return
         val now = android.os.SystemClock.uptimeMillis()
         if (now < thinkAt || zAnim?.isRunning == true) return
+        fd = Settings.Global.getString(contentResolver, "tbfd")?.toFloatOrNull() ?: 1f; light = Settings.Global.getString(contentResolver, "tblt")?.toFloatOrNull() ?: 5f
+        android.util.Log.i("TBLENS", "z " + z + " pin " + pin?.id + " live " + liveId + " fd " + fd + " light " + light + " frames " + n + " dig " + dig + " bad " + bad + " tries " + tries)
         val d = Lenses.think(lenses, z, pin, macro, live(), fd, light, bad, tries)
         val t = Lenses.tele(lenses, z, bad)
         // решение должно продержаться несколько проверок подряд, чтобы объективы не прыгали
@@ -480,6 +484,7 @@ class CamActivity : Activity(), LifecycleOwner {
     private fun thaw() { still.visibility = View.GONE; still.alpha = 1f; still.scaleX = 1f; still.scaleY = 1f; if (Build.VERSION.SDK_INT >= 31) still.setRenderEffect(null) }
 
     private fun landed() {
+        android.util.Log.i("TBLENS", "LANDED pin " + pin?.id + " z " + z + " frames " + frames + " ms " + (android.os.SystemClock.uptimeMillis() - touchAt) + " img " + img?.resolutionInfo?.resolution)
         swapping = false; settle(700)
         still.animate().alpha(0f).setStartDelay(60).setDuration(200).withEndAction { thaw() }.start()
         pin?.let { said = it.id; chip(name(it)) }

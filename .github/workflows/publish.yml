@@ -1,0 +1,51 @@
+# Сюда приходит уже подписанное приложение (ветка signed). Проверяем подпись, ставим обновление
+# поверх старой версии на настоящем Android и только потом публикуем.
+name: Check and publish signed APK
+on:
+  push:
+    branches: [signed, signed-test]
+permissions:
+  contents: write
+env:
+  CERT: 5a8d80fbd24e7c0dac0683c4f221863cc29a290417989aa520e8acf8ee1d2bd2
+jobs:
+  check:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [28, 34]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Проверить подпись
+        run: |
+          A="$(ls -d $ANDROID_HOME/build-tools/3[4-9]* | sort -V | tail -1)/apksigner"
+          "$A" verify --min-sdk-version 28 --print-certs app.apk | tee certs.txt
+          grep -q "certificate SHA-256 digest: $CERT" certs.txt
+      - name: Включить ускорение эмулятора
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Обновление поверх старой версии
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: bash check.sh
+  publish:
+    needs: check
+    if: github.ref == 'refs/heads/signed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          B=$(cat build.txt); cp app.apk TileBuild.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest TileBuild.apk --target main --title "TileBuild build $B" --notes "Нажмите на TileBuild.apk, чтобы скачать приложение"

@@ -169,10 +169,13 @@ class MainActivity : Activity() {
     }
 
     private var camId = ""
+    private var autoOk = false
 
     override fun onResume() {
         super.onResume()
         try { Updater.maybeCheck(this) } catch (e: Throwable) {}
+        // вернулся из настроек: доступ «всегда» мог появиться
+        try { val ok = AutoShift.canBackground(this); if (ok != autoOk) { if (AutoShift.cfg(this) != null) { AutoShift.apply(this); js("window.__auto&&__auto()") }; autoOk = ok } } catch (e: Throwable) {}
         try { if (LightWidget.ids(this).isNotEmpty()) { LightWidget.arm(this); LightWidget.refreshAsync(this, null) } } catch (e: Throwable) {}
         try { if (TeamWidget.ids(this).isNotEmpty()) { WidgetWorker.schedule(this); TeamWidget.arm(this); TeamWidget.refreshAsync(this, null) } } catch (e: Throwable) {}
     }
@@ -391,6 +394,17 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun trackingOn(): Boolean = getSharedPreferences("tb", Context.MODE_PRIVATE).getString("track", null) != null
 
+        // Автоматическая смена: список объектов и режим; пустой режим — выключено
+        @JavascriptInterface
+        fun autoShift(json: String) { try { AutoShift.save(this@MainActivity, json) } catch (e: Throwable) {} }
+
+        @JavascriptInterface
+        fun autoState(): String = if (AutoShift.canBackground(this@MainActivity)) "ok" else "need"
+
+        // Геолокация «всегда»: телефон сам открывает нужный экран настроек
+        @JavascriptInterface
+        fun autoAsk() { runOnUiThread { try { askAlways() } catch (e: Throwable) {} } }
+
         // Доступ для виджета на рабочем столе (сайт передаёт после входа в аккаунт)
         @JavascriptInterface
         fun saveAuth(json: String) {
@@ -499,6 +513,17 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun askAlways() {
+        if (AutoShift.canBackground(this)) { AutoShift.apply(this); js("window.__auto&&__auto()"); return }
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) { requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), 6); return }
+        if (Build.VERSION.SDK_INT < 29) return
+        val sp = getSharedPreferences("tb", Context.MODE_PRIVATE)
+        // если человек уже отказал дважды, телефон окно не покажет: открываем настройки приложения
+        if (sp.getBoolean("bgAsked", false) && !shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_BACKGROUND_LOCATION))
+            startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+        else { sp.edit().putBoolean("bgAsked", true).apply(); requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), 7) }
+    }
+
     // При первом запуске сразу просим геолокацию, уведомления, камеру и доступ к фото/видео
     private fun askStartupPermissions() {
         val list = mutableListOf(
@@ -524,6 +549,8 @@ class MainActivity : Activity() {
             pendingCallback?.invoke(pendingOrigin, grantResults.any { it == PackageManager.PERMISSION_GRANTED }, false)
             pendingCallback = null
         }
+        if (requestCode == 6 && grantResults.any { it == PackageManager.PERMISSION_GRANTED }) askAlways()
+        if (requestCode == 7) { AutoShift.apply(this); js("window.__auto&&__auto()") }
         if (requestCode == 4) {
             val r = pendingWeb; pendingWeb = null
             if (r != null) { if (missing(r).isEmpty()) r.grant(r.resources) else r.deny() }

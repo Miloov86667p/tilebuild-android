@@ -67,13 +67,13 @@ class TeamWidget : AppWidgetProvider() {
 
         // ---------- сеть ----------
 
-        private class Auth(val apiKey: String, val project: String, val refresh: String)
+        private class Auth(val apiKey: String, val project: String, val refresh: String, val base: String)
 
         private fun readAuth(ctx: Context): Auth? {
             val s = ctx.getSharedPreferences("tbw", Context.MODE_PRIVATE).getString("auth", null) ?: return null
             return try {
                 val j = JSONObject(s)
-                Auth(j.getString("apiKey"), j.getString("projectId"), j.getString("refresh"))
+                Auth(j.getString("apiKey"), j.getString("projectId"), j.getString("refresh"), j.optString("base").trimEnd('/'))
             } catch (e: Throwable) { null }
         }
 
@@ -103,7 +103,7 @@ class TeamWidget : AppWidgetProvider() {
             return JSONObject(r.second).optString("id_token").ifEmpty { null }
         }
 
-        private fun fs(a: Auth, p: String) = "https://firestore.googleapis.com/v1/projects/" + a.project + "/databases/(default)/documents" + p
+        private fun fs(a: Auth, p: String) = "https://firestore.googleapis.com/v1/projects/" + a.project + "/databases/(default)/documents" + (if (a.base.isEmpty()) "" else "/" + a.base) + p
 
         private fun num(f: JSONObject?, k: String): Long {
             val v = f?.optJSONObject(k) ?: return 0L

@@ -97,7 +97,7 @@ class LightWidget : AppWidgetProvider() {
             if (t.first != 200) throw Exception("token")
             val j = JSONObject(t.second)
             val r = http("GET", "https://firestore.googleapis.com/v1/projects/" + a.getString("projectId") +
-                "/databases/(default)/documents/light/" + j.getString("user_id"), j.getString("id_token"), null)
+                "/databases/(default)/documents/" + a.optString("base") + "light/" + j.getString("user_id"), j.getString("id_token"), null)
             when (r.first) {
                 200 -> ed.putString("doc", fields(JSONObject(r.second).optJSONObject("fields")).toString()).putLong("ts", System.currentTimeMillis()).remove("msg").apply()
                 403 -> ed.remove("doc").putString("msg", W.t(ctx, "График света виден только владельцу", "Графік світла бачить лише власник")).apply()

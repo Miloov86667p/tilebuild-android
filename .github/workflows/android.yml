@@ -1,7 +1,8 @@
 name: Build APK
 on:
   push:
-    branches-ignore: [shots, unsigned, signed]
+    branches-ignore: [shots, unsigned, signed, 'ios*']
+    paths-ignore: ['ios/**', '.github/workflows/ios.yml']
   workflow_dispatch:
 permissions:
   contents: write

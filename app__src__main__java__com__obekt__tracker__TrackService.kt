@@ -139,7 +139,7 @@ class TrackService : Service() {
     private fun docUrl(path: String): String {
         val c = cfg!!
         return "https://firestore.googleapis.com/v1/projects/" + c.getString("projectId") +
-            "/databases/(default)/documents/" + path
+            "/databases/(default)/documents/" + c.optString("base") + path
     }
 
     private fun token(): String? {

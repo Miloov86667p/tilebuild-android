@@ -9,6 +9,6 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_light"
-    android:previewImage="@drawable/ic_launcher"
+    android:previewImage="@drawable/light_preview"
     android:widgetCategory="home_screen"
     android:description="@string/light_desc" />

@@ -128,7 +128,7 @@ class CamActivity : Activity(), LifecycleOwner {
     }
 
     private val reg = LifecycleRegistry(this)
-    override fun getLifecycle(): Lifecycle = reg
+    override val lifecycle: Lifecycle get() = reg
 
     private val main = Handler(Looper.getMainLooper())
     private val d get() = resources.displayMetrics.density

@@ -11,7 +11,7 @@ android {
         targetSdk = 34
         // Номер сборки берётся из GitHub (run_number + 1000), чтобы приложение само узнавало о новых версиях
         versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1) + 1000
-        versionName = "2.6"
+        versionName = "2.7"
         // Адрес сайта TileBuild (если сайт переедет, замените здесь)
         buildConfigField("String", "SITE_URL", "\"https://tilebuild.web.app/\"")
     }
@@ -38,7 +38,7 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.9.0")
     implementation("androidx.annotation:annotation:1.8.0")
     // Камера внутри приложения
-    val cam = "1.3.4"
+    val cam = "1.4.2"
     implementation("androidx.camera:camera-camera2:$cam")
     implementation("androidx.camera:camera-lifecycle:$cam")
     implementation("androidx.camera:camera-video:$cam")

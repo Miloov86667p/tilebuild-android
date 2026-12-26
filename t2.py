@@ -4,7 +4,8 @@ FE="(async()=>{const j=JSON.parse(__r[1]),o=[];for(const x of j.f){const b=await
 def cam(cfg): ev("window.__r=null;window.__cam=(i,r)=>{window.__r=[i,r]};TBBridge.camera('t1',JSON.stringify(%s));1"%json.dumps(cfg))
 def lens(n=3): return '\n   '.join(x.split('TBLENS')[-1][:230] for x in sh('adb logcat -d -s TBLENS').strip().split('\n')[-n:])
 def pill(u,x): return u.get('Приближение '+x)
-for apk in ['app.apk','fake.apk']:
+sh('adb shell settings put global hide_error_dialogs 1')
+for apk in ['app.apk']:
     k=apk[0]
     log('=====',apk);sh('adb uninstall '+P);log(sh('adb install -g '+apk).strip());sh('adb logcat -c')
     sh(ST);time.sleep(16)

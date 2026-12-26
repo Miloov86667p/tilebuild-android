@@ -777,10 +777,10 @@ class CamActivity : Activity(), LifecycleOwner {
         still = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP; visibility = View.GONE }
         blink = View(this).apply { setBackgroundColor(Color.BLACK); visibility = View.GONE }
         ring = FocusRing(this); grid = GridView(this); grid.visibility = if (g) View.VISIBLE else View.GONE
-        zoomBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; background = round(0x59000000, 24); setPadding(dp(2), dp(1), dp(2), dp(1)); visibility = View.GONE }
+        zoomBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; background = round(0x73000000, 24); setPadding(dp(2), dp(1), dp(2), dp(1)); visibility = View.GONE }
         for (v in listOf(pv, grid, still, ring, blink)) box.addView(v, FrameLayout.LayoutParams(fill, fill))
         box.addView(zoomBar, FrameLayout.LayoutParams(wrap, wrap, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).also { it.bottomMargin = dp(12) })
-        macroB = btn(R.drawable.cam_macro, t("Макро", "Макро"), 0x59000000) { setMacro(!macro) }.apply { visibility = View.GONE }
+        macroB = btn(R.drawable.cam_macro, t("Макро", "Макро"), 0x73000000) { setMacro(!macro) }.apply { visibility = View.GONE }
         box.addView(macroB, FrameLayout.LayoutParams(dp(46), dp(46), Gravity.BOTTOM or Gravity.START).also { it.bottomMargin = dp(13); it.leftMargin = dp(12) })
         chip = TextView(this).apply { textSize = 14f; typeface = android.graphics.Typeface.create("sans-serif-medium", 0); gravity = Gravity.CENTER; setPadding(dp(14), dp(7), dp(14), dp(7)); visibility = View.GONE; setOnClickListener { val f = chipDo; if (f != null) { tick(it); chip(null); f() } } }
         box.addView(chip, FrameLayout.LayoutParams(wrap, wrap, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).also { it.bottomMargin = dp(72) })

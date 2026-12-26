@@ -140,7 +140,14 @@ class LightWidget : AppWidgetProvider() {
         }
 
         private fun bar(ctx: Context, s: String, k: W.Look, wDp: Int, now: Int): Bitmap =
-            W.bar(ctx, k, wDp, k.none, (0 until 48).filter { s[it] != 'x' }.map { W.Seg(it * 30f, it * 30f + 30f, when (s[it]) { '1' -> W.AMBER; '0' -> k.off; else -> k.maybe }) }, now)
+            W.bar(ctx, k, wDp, k.none, ArrayList<W.Seg>().also { l ->
+                var i = 0
+                while (i < 48) {
+                    var e = i; while (e < 48 && s[e] == s[i]) e++
+                    if (s[i] != 'x') l.add(W.Seg(i * 30f, e * 30f, when (s[i]) { '1' -> W.AMBER; '0' -> k.off; else -> k.maybe }))
+                    i = e
+                }
+            }, now)
 
         /** Завтрашние отключения словами: «Завтра нет света 08:00–12:00, 16:00–20:00». */
         private fun tomorrow(ctx: Context, s: String): String {

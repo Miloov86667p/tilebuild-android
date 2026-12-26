@@ -183,7 +183,7 @@ class TeamWidget : AppWidgetProvider() {
         fun dur(ctx: Context, ms: Long): String {
             val m = (ms / 60000L).coerceAtLeast(0L)
             val hh = W.t(ctx, " ч ", " год "); val mm = W.t(ctx, " м", " хв")
-            return if (m >= 60) (m / 60).toString() + hh + (m % 60).toString().padStart(2, '0') + mm else "$m$mm"
+            return if (m >= 60) (m / 60).toString() + hh + (m % 60).toString().padStart(2, '0') + mm else m.toString() + W.t(ctx, " мин", " хв")
         }
 
         private fun hhmm(ctx: Context, t: Long): String =

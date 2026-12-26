@@ -113,7 +113,7 @@ class WidgetConfig : Activity() {
 
         val h = LinearLayout(this); h.gravity = Gravity.CENTER_VERTICAL
         h.addView(head(t("Непрозрачность фона", "Непрозорість фону"), 16), LinearLayout.LayoutParams(0, wrap, 1f))
-        val pct = tv("", 16f, W.AMBER, true); h.addView(pct); paint.add { pct.text = "$op%" }
+        val pct = tv("", 16f, W.AMBER, true).apply { setPadding(0, dp(16), 0, dp(10)) }; h.addView(pct); paint.add { pct.text = "$op%" }
         panel.addView(h)
         val sb = SeekBar(this)
         sb.max = 100; sb.progress = op

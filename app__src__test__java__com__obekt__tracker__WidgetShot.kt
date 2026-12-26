@@ -35,7 +35,7 @@ class WidgetShot {
         v.measure(View.MeasureSpec.makeMeasureSpec(pw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(ph, View.MeasureSpec.EXACTLY))
         v.layout(0, 0, pw, ph)
         val b = Bitmap.createBitmap(pw, ph, Bitmap.Config.ARGB_8888)
-        val c = Canvas(b); c.drawColor(0xFF6E8F55.toInt()); v.draw(c)
+        val c = Canvas(b); if (!name.startsWith("p_")) c.drawColor(0xFF6E8F55.toInt()); v.draw(c)
         File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
@@ -68,6 +68,7 @@ class WidgetShot {
             shot(LightWidget.render(ctx, W.look(ctx, th, 94, setOf("a")), 314, 171, light(), null), 314, 171, "l_one_$th")
             shot(TeamWidget.render(ctx, k, 314, team(4), now, null, true), 314, 390, "t_big_$th")
             shot(TeamWidget.render(ctx, k, 314, JSONArray(), now, null), 314, 361, "t_none_$th")
+            shot(TeamWidget.render(ctx, W.look(ctx, th, 100), 314, team(2), now, null, true), 314, 224, "p_team_$th")
             shot(TeamWidget.render(ctx, k, 314, JSONArray(), now, null), 314, 110, "t_none_small_$th")
             shot(TeamWidget.render(ctx, k, 314, null, 0, null), 314, 171, "t_noauth_$th")
         }

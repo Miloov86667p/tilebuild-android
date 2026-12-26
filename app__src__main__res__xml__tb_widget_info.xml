@@ -9,6 +9,7 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_tb"
+    android:previewImage="@drawable/team_preview"
     android:widgetCategory="home_screen"
     android:configure="com.obekt.tracker.WidgetConfig"
     android:widgetFeatures="reconfigurable"

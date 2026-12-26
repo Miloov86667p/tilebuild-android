@@ -120,16 +120,16 @@ class TeamWidget : AppWidgetProvider() {
             val tk = token(a) ?: return null
             val now = System.currentTimeMillis()
 
-            // Открытые смены: за последние 24 ч, без отметки окончания
+            // Открытые смены: 20 часов, дольше (до 4 суток) — если подтверждено, что человек ещё работает
             val q = JSONObject().put(
                 "structuredQuery", JSONObject()
                     .put("from", JSONArray().put(JSONObject().put("collectionId", "checkins")))
                     .put("where", JSONObject().put("fieldFilter", JSONObject()
                         .put("field", JSONObject().put("fieldPath", "ts"))
                         .put("op", "GREATER_THAN_OR_EQUAL")
-                        .put("value", JSONObject().put("integerValue", (now - 24L * 3600000L).toString()))))
+                        .put("value", JSONObject().put("integerValue", (now - 96L * 3600000L).toString()))))
                     .put("orderBy", JSONArray().put(JSONObject().put("field", JSONObject().put("fieldPath", "ts")).put("direction", "ASCENDING")))
-                    .put("limit", 300)
+                    .put("limit", 1000)
             )
             val r = http("POST", fs(a, ":runQuery"), tk, q.toString())
             if (r.first != 200) return null
@@ -139,6 +139,7 @@ class TeamWidget : AppWidgetProvider() {
                 val d = arr.getJSONObject(i).optJSONObject("document") ?: continue
                 val f = d.optJSONObject("fields") ?: continue
                 if (f.has("outAt")) continue
+                if (now - maxOf(num(f, "ts"), num(f, "cont")) > 20L * 3600000L) continue
                 open.add(f)
             }
 

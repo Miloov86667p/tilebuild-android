@@ -2,7 +2,7 @@ exec(open('t2.py').read().split("for apk in ['app.apk'")[0])
 def fd(v): sh('adb shell settings put global tbfd %s'%v)
 def lt(v): sh('adb shell settings put global tblt %s'%v)
 def names(): return [x for x in ui() if not x.startswith(('Приближение','Закрыть','Сетка','Вспышка','Галерея','Снять','Другая'))]
-sh('adb install -g fake.apk');fd(1);lt(5);sh('adb logcat -c');sh(ST);time.sleep(16)
+sh('adb uninstall '+P);log(sh('adb install -g fake.apk').strip());fd(1);lt(5);sh('adb logcat -c');sh(ST);time.sleep(16)
 cam({'multi':True,'max':8,'video':False,'lang':'ru'});time.sleep(7);u=ui();log('старт',names());log(sh('adb logcat -d -s TBLENS | grep real'))
 tap(pill(u,'3'));time.sleep(1.1);shot('p1_a');time.sleep(.5);shot('p1_b');time.sleep(.6);shot('p1_c');time.sleep(3);shot('p1_d');log('3× -> теле внутри общей камеры:',names(),lens(2))
 tap(u['Снять']);time.sleep(4);shot('p1_shot');log('снимок',lens(1))

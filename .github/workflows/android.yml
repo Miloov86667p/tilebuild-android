@@ -1,6 +1,7 @@
 name: Build APK
 on:
   push:
+    branches-ignore: [shots]
   workflow_dispatch:
 permissions:
   contents: write
@@ -30,13 +31,15 @@ jobs:
       - name: Снимки виджетов (только в проверочных ветках)
         if: github.ref != 'refs/heads/main'
         run: gradle testDebugUnitTest --no-daemon
-      - uses: actions/upload-artifact@v4
+      - name: Положить снимки в ветку shots
         if: github.ref != 'refs/heads/main' && !cancelled()
-        with:
-          name: shots
-          path: |
-            app/build/shots
-            app/build/reports/tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -d app/build/shots ] || exit 0
+          cd app/build/shots && git init -q -b shots && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Снимки виджетов"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" shots
       - uses: actions/upload-artifact@v4
         with:
           name: TileBuild-apk

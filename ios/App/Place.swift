@@ -156,7 +156,8 @@ final class Place: NSObject, CLLocationManagerDelegate {
            Rules.meters(l.coordinate.latitude, l.coordinate.longitude, la, lo) > ((c["r"] as? NSNumber)?.doubleValue ?? 100) + Double(min(acc, 50)) {
             out = Int64(box.integer(forKey: "outTs")); if out == 0 { out = now; box.set(Int(out), forKey: "outTs") }
         } else { box.removeObject(forKey: "outTs") }
-        let f: [String: Any] = ["lat": Api.dbl(l.coordinate.latitude), "lng": Api.dbl(l.coordinate.longitude), "acc": Api.int(acc), "ts": Api.int(now), "site": Api.str(a.s("siteId")), "cid": Api.str(cid), "out": out > 0 ? Api.int(out) : ["nullValue": NSNull()]]
+        let gone: [String: Any] = out > 0 ? Api.int(out) : ["nullValue": NSNull()]
+        let f: [String: Any] = ["lat": Api.dbl(l.coordinate.latitude), "lng": Api.dbl(l.coordinate.longitude), "acc": Api.int(acc), "ts": Api.int(now), "site": Api.str(a.s("siteId")), "cid": Api.str(cid), "out": gone]
         _ = try? await Api.call("PATCH", a.doc("loc/" + a.s("uid")), t, Api.json(["fields": f]))
     }
 

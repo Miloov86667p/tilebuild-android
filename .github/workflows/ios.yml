@@ -3,6 +3,7 @@ on:
   push:
     branches: ['ios*']
   workflow_dispatch:
+concurrency: { group: ios, cancel-in-progress: true }
 permissions:
   contents: write
 jobs:
@@ -21,7 +22,7 @@ jobs:
           xcodebuild test -project TileBuild.xcodeproj -scheme TileBuild -destination "id=$DEV" -derivedDataPath dd CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=NO AD_HOC_CODE_SIGNING_ALLOWED=YES 2>&1 | tee build.log | grep -E "error:|warning: .*swift|Test Case|TEST|BUILD|Executed" | tail -80
       - name: Как на настоящем iPhone (автосмена и экраны)
         if: ${{ !cancelled() }}
-        run: cd ios && bash check/run.sh 2>&1 | tee check.log
+        run: cd ios && test -f dd/Build/Products/Debug-iphonesimulator/TileBuild.app/TileBuild && bash check/run.sh 2>&1 | tee check.log
       - name: Сборка для настоящего iPhone (без подписи)
         run: |
           cd ios; set -o pipefail

@@ -611,7 +611,7 @@ class CamActivity : Activity(), LifecycleOwner {
         private var x0 = 0f; private var y0 = 0f; private var k = 0f; private var a = 0f; private var an: ValueAnimator? = null
         fun show(x: Float, y: Float) {
             x0 = x; y0 = y; an?.cancel()
-            an = ValueAnimator.ofFloat(0f, 1f).apply { duration = 1100; addUpdateListener { val v = it.animatedValue as Float; k = (v / 0.2f).coerceAtMost(1f); a = if (v < 0.75f) 1f else (1f - v) / 0.25f; invalidate() }; start() }
+            an = ValueAnimator.ofFloat(0f, 1f).apply { duration = 1500; addUpdateListener { val v = it.animatedValue as Float; k = (v / 0.2f).coerceAtMost(1f); a = if (v < 0.75f) 1f else (1f - v) / 0.25f; invalidate() }; start() }
         }
         override fun onDraw(c: Canvas) { if (a <= 0f) return; p.alpha = (255 * a).toInt(); val r = (52 - 16 * (1 - (1 - k) * (1 - k))) * dn; c.drawRoundRect(x0 - r, y0 - r, x0 + r, y0 + r, 12 * dn, 12 * dn, p); p.style = Paint.Style.FILL; c.drawCircle(x0, y0, 1.6f * dn, p); p.style = Paint.Style.STROKE }
     }

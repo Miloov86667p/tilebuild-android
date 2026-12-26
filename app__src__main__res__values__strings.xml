@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">TileBuild</string>
     <string name="widget_desc">Кто сейчас на смене, сколько времени и на каком объекте</string>
+    <string name="light_desc">График света по вашему адресу: есть ли свет и до скольких</string>
 </resources>

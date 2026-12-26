@@ -138,6 +138,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         try { Updater.maybeCheck(this) } catch (e: Throwable) {}
+        try { if (LightWidget.ids(this).isNotEmpty()) { LightWidget.arm(this); LightWidget.refreshAsync(this, null) } } catch (e: Throwable) {}
         try { if (TeamWidget.ids(this).isNotEmpty()) { WidgetWorker.schedule(this); TeamWidget.arm(this); TeamWidget.refreshAsync(this, null) } } catch (e: Throwable) {}
     }
 
@@ -291,6 +292,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun clearAuth() {
             try { TeamWidget.clearAuth(this@MainActivity) } catch (e: Throwable) {}
+            try { LightWidget.refreshAsync(this@MainActivity, null) } catch (e: Throwable) {}
         }
 
         // Номер установленной сборки: по нему сайт понимает, что умеет приложение
@@ -299,6 +301,19 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun updateApp() { try { Updater.manual(this@MainActivity) } catch (e: Throwable) { updateState("fail:" + e.message) } }
+
+        // Поставить виджет «График света» на рабочий стол; false — телефон так не умеет
+        @JavascriptInterface
+        fun lightWidget(): Boolean {
+            if (Build.VERSION.SDK_INT < 26) return false
+            val m = android.appwidget.AppWidgetManager.getInstance(this@MainActivity)
+            if (!m.isRequestPinAppWidgetSupported) return false
+            return m.requestPinAppWidget(android.content.ComponentName(this@MainActivity, LightWidget::class.java), null, null)
+        }
+
+        // График или адреса изменились: обновить виджет сразу
+        @JavascriptInterface
+        fun lightChanged() { try { if (LightWidget.ids(this@MainActivity).isNotEmpty()) LightWidget.refreshAsync(this@MainActivity, null) } catch (e: Throwable) {} }
 
         // true — чат сам двигает поле ввода вместе с клавиатурой
         @JavascriptInterface

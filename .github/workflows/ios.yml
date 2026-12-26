@@ -17,7 +17,7 @@ jobs:
       - name: Сборка и тесты
         run: |
           cd ios; set -o pipefail
-          DEV=$(xcrun simctl list devices available | grep -oE 'iPhone 1[5-7][^(]*\([0-9A-F-]{36}\)' | grep -v -i 'plus\|max\|e ' | tail -1 | grep -oE '[0-9A-F-]{36}'); echo "DEV=$DEV" >> $GITHUB_ENV
+          DEV=$(python3 check/dev.py); echo "DEV=$DEV" >> $GITHUB_ENV
           xcodebuild test -project TileBuild.xcodeproj -scheme TileBuild -destination "id=$DEV" -derivedDataPath dd CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=NO AD_HOC_CODE_SIGNING_ALLOWED=YES 2>&1 | tee build.log | grep -E "error:|warning: .*swift|Test Case|TEST|BUILD|Executed" | tail -80
       - name: Как на настоящем iPhone (автосмена и экраны)
         if: ${{ !cancelled() }}

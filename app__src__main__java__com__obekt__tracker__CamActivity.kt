@@ -63,6 +63,8 @@ import androidx.camera.core.Preview
 import androidx.camera.core.resolutionselector.AspectRatioStrategy
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
+import androidx.camera.extensions.ExtensionMode
+import androidx.camera.extensions.ExtensionsManager
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.video.FallbackStrategy
 import androidx.camera.video.FileOutputOptions
@@ -90,6 +92,8 @@ import kotlin.math.ln
  * Камера TileBuild: снимает самой камерой телефона (полное качество), а не кадром с экрана.
  * Работают все задние объективы: сверхширокий, основной и телекамеры. Если телефон при зуме сам не включил
  * телекамеру, приложение включает её; вплотную помогает «Макро» (сверхширокий объектив с автофокусом).
+ * «Ночь» — ночной режим производителя, где он открыт приложениям. «Камера телефона» — родная камера со всеми
+ * режимами: так доступны и те объективы, которые производитель от приложений прячет.
  * Зум щипком и кнопками, фокус по касанию, вспышка, сетка, несколько снимков подряд, видео удержанием.
  * Готовые файлы лежат в cache/cam, страница забирает их по адресу <сайт>/__cam/<имя>.
  */
@@ -102,6 +106,7 @@ class CamActivity : Activity(), LifecycleOwner {
         private const val TEAL = 0xFF2DD4BF.toInt()
         private const val ASK = 71
         private const val PICK = 72
+        private const val STOCK = 73
 
         fun dir(c: Context) = File(c.cacheDir, "cam").apply { mkdirs() }
 
@@ -157,6 +162,8 @@ class CamActivity : Activity(), LifecycleOwner {
     private lateinit var flipB: ImageView
     private lateinit var flashB: ImageView
     private lateinit var gridB: ImageView
+    private lateinit var nightB: ImageView
+    private lateinit var stockB: ImageView
     private lateinit var deny: LinearLayout
 
     private var prov: ProcessCameraProvider? = null
@@ -197,6 +204,14 @@ class CamActivity : Activity(), LifecycleOwner {
     private var touchAt = 0L
     private var chipDo: (() -> Unit)? = null
     private var odd = 0
+
+    // ночной режим и родная камера
+    private var ext: ExtensionsManager? = null
+    private var night = false
+    private var nightOk = false
+    private var nightSaid = false
+    private var dark = 0
+    private var sysFile: File? = null
     private var turn: OrientationEventListener? = null
     private var rot = Surface.ROTATION_0
     private var tilt = 0f
@@ -227,7 +242,7 @@ class CamActivity : Activity(), LifecycleOwner {
                 rot = r; img?.targetRotation = r; vid?.targetRotation = r
                 val a = when (r) { Surface.ROTATION_90 -> 90f; Surface.ROTATION_270 -> -90f; Surface.ROTATION_180 -> 180f; else -> 0f }
                 tilt = a
-                for (v in listOf(galB, flipB, flashB, gridB, macroB)) v.animate().rotation(a).setDuration(220).start()
+                for (v in listOf(galB, flipB, flashB, gridB, macroB, nightB, stockB)) v.animate().rotation(a).setDuration(220).start()
                 for (i in 0 until zoomBar.childCount) zoomBar.getChildAt(i).animate().rotation(a).setDuration(220).start()
             }
         }
@@ -282,7 +297,53 @@ class CamActivity : Activity(), LifecycleOwner {
         deny.visibility = View.GONE
         if (lenses.isEmpty()) lenses = try { Lenses.read(cm()) } catch (e: Throwable) { emptyList() }
         val f = ProcessCameraProvider.getInstance(this)
-        f.addListener({ try { prov = f.get(); bind() } catch (e: Throwable) { fail() } }, mainExecutor())
+        f.addListener({ try { prov = f.get(); bind(); extras() } catch (e: Throwable) { fail() } }, mainExecutor())
+    }
+
+    /** Ночной режим производителя: Samsung, Pixel, Xiaomi, OPPO, Honor и другие открывают его приложениям. */
+    private fun extras() {
+        val p = prov ?: return
+        try {
+            val f = ExtensionsManager.getInstanceAsync(this, p)
+            f.addListener({
+                try { ext = f.get(); nightOk = !closed && ext!!.isExtensionAvailable(CameraSelector.DEFAULT_BACK_CAMERA, ExtensionMode.NIGHT) } catch (e: Throwable) { nightOk = false }
+                if (!closed) markNight()
+            }, mainExecutor())
+        } catch (e: Throwable) {}
+    }
+
+    private fun markNight() {
+        nightB.visibility = if (nightOk && !front) View.VISIBLE else View.GONE
+        nightB.setColorFilter(if (night) AMBER else Color.WHITE); nightB.isSelected = night
+        nightB.contentDescription = if (night) t("Ночной режим включён", "Нічний режим увімкнено") else t("Ночной режим", "Нічний режим")
+    }
+
+    private fun setNight(on: Boolean) {
+        if (busy || rec != null || swapping || !nightOk) return
+        nightSaid = true; night = on; swap(null, z.coerceAtLeast(zMin)); markNight()
+    }
+
+    /** Родная камера телефона: все её режимы и объективы, снимок возвращается сюда. */
+    private fun stock() {
+        if (busy || rec != null || swapping || closed || multi && shots.size >= max) return
+        val f = File(dir(this), "s" + System.currentTimeMillis() + ".jpg")
+        try {
+            val u = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.cam", f)
+            val i = Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, u).addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            i.clipData = android.content.ClipData.newRawUri("", u)
+            chip(null); freeze(); gen++; prov?.unbindAll(); cam = null; img = null; vid = null; sysFile = f
+            @Suppress("DEPRECATION") startActivityForResult(i, STOCK)
+        } catch (e: Throwable) { sysFile = null; toast(t("Камера телефона не открылась", "Камера телефону не відкрилася")); thaw(); bind() }
+    }
+
+    private fun stockBack(ok: Boolean) {
+        val f = sysFile ?: return; sysFile = null
+        if (ok && f.length() > 1000) {
+            if (!multi) return finishWith(listOf(f))
+            shots += f; drawShots()
+            if (shots.size >= max) return finishWith(shots)
+        } else f.delete()
+        main.post { if (!closed) { z = 1f; night = false; pin = null; macro = false; bind(); markNight(); main.postDelayed({ if (!swapping) thaw() }, 900) } }
     }
 
     private fun cm() = getSystemService(Context.CAMERA_SERVICE) as CameraManager
@@ -299,8 +360,8 @@ class CamActivity : Activity(), LifecycleOwner {
     private fun bind() {
         val p = prov ?: return
         if (closed) return
-        if (front) pin = null
-        if (pin == null) macro = false
+        if (front) { pin = null; night = false }
+        if (pin == null) macro = false else night = false
         val n = pin
         var sel = if (front) CameraSelector.DEFAULT_FRONT_CAMERA else if (n != null) byId(n.open) else CameraSelector.DEFAULT_BACK_CAMERA
         if (!has(p, sel)) {
@@ -308,8 +369,9 @@ class CamActivity : Activity(), LifecycleOwner {
             front = !front; sel = if (front) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA; if (!has(p, sel)) return fail()
         }
         flipB.visibility = if (has(p, CameraSelector.DEFAULT_BACK_CAMERA) && has(p, CameraSelector.DEFAULT_FRONT_CAMERA)) View.VISIBLE else View.INVISIBLE
-        val my = ++gen
-        frames = 0; liveId = null; liveF = 0f; fd = 0f; light = 0f; odd = 0
+        val my = ++gen; val nt = night && nightOk && ext != null
+        if (nt) try { sel = ext!!.getExtensionEnabledCameraSelector(CameraSelector.DEFAULT_BACK_CAMERA, ExtensionMode.NIGHT) } catch (e: Throwable) { night = false; nightOk = false; return bind() }
+        frames = 0; dark = 0; liveId = null; liveF = 0f; fd = 0f; light = 0f; odd = 0
         val r43 = AspectRatioStrategy(AspectRatio.RATIO_4_3, AspectRatioStrategy.FALLBACK_RULE_AUTO)
         val ph = n?.phys
         fun only(b: ResolutionSelector.Builder, photo: Boolean): ResolutionSelector {
@@ -322,19 +384,20 @@ class CamActivity : Activity(), LifecycleOwner {
             .setResolutionSelector(only(ResolutionSelector.Builder().setAspectRatioStrategy(r43)
                 .setResolutionStrategy(ResolutionStrategy(Size(4096, 3072), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER)), true))
             .setTargetRotation(rot)
-        Camera2Interop.Extender(pb).setSessionCaptureCallback(watch(my, ph))
+        if (!nt) Camera2Interop.Extender(pb).setSessionCaptureCallback(watch(my, ph))
         if (ph != null && Build.VERSION.SDK_INT >= 28) { Camera2Interop.Extender(pb).setPhysicalCameraId(ph); Camera2Interop.Extender(ib).setPhysicalCameraId(ph) }
         val pre = pb.build(); val ic = ib.build()
         p.unbindAll(); vid = null
         cam = null
         if (n != null || pinned) try { hints(p, n?.open ?: "", ph == null || n.id in bare); pinned = n != null } catch (e: Throwable) {}
-        if (withVideo && ph == null) try {
+        if (withVideo && ph == null && !nt) try {
             val q = QualitySelector.fromOrderedList(listOf(Quality.FHD, Quality.HD, Quality.SD), FallbackStrategy.lowerQualityOrHigherThan(Quality.SD))
             val v = VideoCapture.withOutput(Recorder.Builder().setQualitySelector(q).setTargetVideoEncodingBitRate(6_000_000).build())
             v.targetRotation = rot
             cam = p.bindToLifecycle(this, sel, pre, ic, v); vid = v
         } catch (e: Throwable) { try { p.unbindAll() } catch (x: Throwable) {} }
         if (cam == null) try { cam = p.bindToLifecycle(this, sel, pre, ic) } catch (e: Throwable) {
+            if (nt) { night = false; nightOk = false; return bind() }
             if (n == null) return fail()
             bad += n.id; pin = null; return bind()
         }
@@ -354,12 +417,19 @@ class CamActivity : Activity(), LifecycleOwner {
             z = st.zoomRatio; mark()
         }
         // объектив включён, но картинки нет — возвращаем обычный режим
+        if (nt) {
+            // у ночного режима свой конвейер: о картинке узнаём по экрану
+            pv.previewStreamState.observe(this) { if (my == gen && it == PreviewView.StreamState.STREAMING && frames == 0) { frames = 9; main.postDelayed({ if (my == gen && swapping) landed() }, 350) } }
+            main.postDelayed({ if (my == gen && frames == 0 && !closed && reg.currentState.isAtLeast(Lifecycle.State.RESUMED)) { night = false; nightOk = false; bind(); markNight() } }, 4500)
+        }
         if (n != null) {
             val no = Runnable { if (my == gen && frames < 3 && !closed && reg.currentState.isAtLeast(Lifecycle.State.RESUMED)) { if (ph != null && bare.add(n.id)) bind() else { bad += n.id; pin = null; bind() } } }
             main.postDelayed(no, 2500)
             me.cameraInfo.cameraState.observe(this) { if (my == gen && it?.error?.code == CameraState.ERROR_STREAM_CONFIG) { main.removeCallbacks(no); main.post(no) } }
         }
         settle(900)
+        val sp = getSharedPreferences("tbcam", Context.MODE_PRIVATE)
+        if (!sp.getBoolean("stockTip", false)) main.postDelayed({ if (my == gen && !closed && rec == null && chipDo == null) { sp.edit().putBoolean("stockTip", true).apply(); chip(t("Телефон вверху — родная камера со всеми режимами", "Телефон угорі — рідна камера з усіма режимами")); chip.removeCallbacks(hideChip); chip.postDelayed(hideChip, 5000) } }, 1600)
     }
 
     private var pinned = false
@@ -401,7 +471,7 @@ class CamActivity : Activity(), LifecycleOwner {
     private val muted: MutableSet<Any> = java.util.Collections.newSetFromMap(java.util.IdentityHashMap())
 
     private fun has(p: ProcessCameraProvider, s: CameraSelector) = try { p.hasCamera(s) } catch (e: Throwable) { false }
-    private fun canVideo() = withVideo && (vid != null || pin?.phys != null)
+    private fun canVideo() = withVideo && (vid != null || pin?.phys != null || night)
 
     // ---------- объективы ----------
 
@@ -436,7 +506,7 @@ class CamActivity : Activity(), LifecycleOwner {
         val d = Lenses.think(lenses, z, pin, macro, live(), fd, light, bad, tries)
         val t = Lenses.tele(lenses, z, bad)
         // решение должно продержаться несколько проверок подряд, чтобы объективы не прыгали
-        if (d == Lenses.Do.STAY) { odd = 0; if (chipDo != null) chip(null) } else odd++
+        if (d == Lenses.Do.STAY) { odd = 0; if (chipDo != null && !(nightSaid && light > 20f && z < 1.3f)) chip(null) } else odd++
         when (d) {
             Lenses.Do.PIN -> if (odd >= 2 && t != null) swap(t, z)
             Lenses.Do.OFFER -> if (odd >= 3 && t != null && chipDo == null) chip(t("Включить телекамеру ", "Увімкнути телекамеру ") + num(t.x) + "×") { tries = 0; swap(t, z) }
@@ -444,6 +514,8 @@ class CamActivity : Activity(), LifecycleOwner {
             Lenses.Do.MACRO -> if (odd >= 4 && chipDo == null) chip(t("Слишком близко · включить макро", "Надто близько · увімкнути макро")) { setMacro(true) }
             else -> {}
         }
+        // темно: один раз предлагаем ночной режим
+        if (d == Lenses.Do.STAY && nightOk && !night && !nightSaid && !macro && pin == null && light > 30f) { if (++dark >= 5) { nightSaid = true; chip(t("Темно · включить ночной режим", "Темно · увімкнути нічний режим")) { setNight(true) }; chip.postDelayed(hideChip, 5000); return } } else dark = 0
         // после зума коротко показываем, какой камерой снимаем
         val l = live()
         if (l != null && d == Lenses.Do.STAY && l.id != said) { val first = said.isEmpty(); said = l.id; if (!first && now - touchAt < 4000) chip(name(l)) }
@@ -483,6 +555,7 @@ class CamActivity : Activity(), LifecycleOwner {
         swapping = false; settle(700)
         still.animate().alpha(0f).setStartDelay(60).setDuration(200).withEndAction { thaw() }.start()
         pin?.let { said = it.id; chip(name(it)) }
+        if (night) chip(t("Ночной режим: держите телефон ровно", "Нічний режим: тримайте телефон рівно"))
         val a = after; after = null; a?.invoke()
         if (later) { later = false; shoot() }
     }
@@ -490,7 +563,7 @@ class CamActivity : Activity(), LifecycleOwner {
     private fun setMacro(on: Boolean) {
         val l = Lenses.macro(lenses, bad) ?: return
         if (busy || rec != null || swapping) return
-        macro = on; touchAt = android.os.SystemClock.uptimeMillis()
+        macro = on; night = false; markNight(); touchAt = android.os.SystemClock.uptimeMillis()
         swap(if (on) l else null, if (on) z.coerceIn(1f, 2f) else 1f)
     }
     private fun markMacro() {
@@ -511,6 +584,7 @@ class CamActivity : Activity(), LifecycleOwner {
             tl != null && p != null && p.x > 1.3f && v / tl.x < 1.6f -> tl
             else -> null
         }
+        if (want != null && night) { night = false; markNight() }
         if (want?.id != p?.id || macro) { macro = false; swap(want, v) } else { zoomTo(v); settle() }
     }
 
@@ -621,7 +695,7 @@ class CamActivity : Activity(), LifecycleOwner {
         // в чате экран замирает на снятом кадре, пока фото сохраняется
         if (!multi) try { pv.bitmap?.let { still.animate().cancel(); thaw(); still.setImageBitmap(it); still.scaleX = pv.scaleX; still.scaleY = pv.scaleY; still.visibility = View.VISIBLE } } catch (e: Throwable) {}
         val cut = dig
-        shut.wait(true)
+        shut.wait(true); if (night) chip(t("Не двигайте телефон…", "Не рухайте телефон…"))
         val f = File(dir(this), "p" + System.currentTimeMillis() + ".jpg")
         val o = ImageCapture.OutputFileOptions.Builder(f).setMetadata(ImageCapture.Metadata().also { it.isReversedHorizontal = front }).build()
         ic.takePicture(o, mainExecutor(), object : ImageCapture.OnImageSavedCallback {
@@ -714,7 +788,7 @@ class CamActivity : Activity(), LifecycleOwner {
     private fun stopRec() { val r = rec ?: return; val wait = 700 - (System.currentTimeMillis() - recAt); if (wait > 0) main.postDelayed({ try { r.stop() } catch (e: Throwable) {} }, wait) else try { r.stop() } catch (e: Throwable) {} }
 
     /** Во время записи лишние кнопки прячем. */
-    private fun chrome(on: Boolean) { if (!on) chip(null); macroB.isEnabled = on; for (v in listOf(galB, flipB, top.getChildAt(0), gridB, flashB, macroB)) v.animate().alpha(if (on) 1f else 0f).setDuration(160).start(); hint.alpha = if (on) 1f else 0f }
+    private fun chrome(on: Boolean) { if (!on) chip(null); macroB.isEnabled = on; for (v in listOf(galB, flipB, top.getChildAt(0), gridB, flashB, macroB, nightB, stockB)) v.animate().alpha(if (on) 1f else 0f).setDuration(160).start(); hint.alpha = if (on) 1f else 0f }
 
     // ---------- галерея ----------
 
@@ -734,6 +808,7 @@ class CamActivity : Activity(), LifecycleOwner {
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(q: Int, r: Int, data: Intent?) {
+        if (q == STOCK) return stockBack(r == RESULT_OK)
         if (q != PICK || r != RESULT_OK || data == null) return
         val c = data.clipData; val n = if (multi) max - shots.size else 10
         val l = if (c != null && c.itemCount > 0) (0 until c.itemCount).map { c.getItemAt(it).uri } else listOfNotNull(data.data)
@@ -795,6 +870,9 @@ class CamActivity : Activity(), LifecycleOwner {
         }
         gridB.setColorFilter(if (g) AMBER else Color.WHITE)
         flashB = btn(R.drawable.cam_flash_auto, "", 0) { setFlash((flash + 1) % 3); getSharedPreferences("tbcam", Context.MODE_PRIVATE).edit().putInt("flash", flash).apply() }
+        nightB = btn(R.drawable.cam_night, t("Ночной режим", "Нічний режим"), 0) { setNight(!night) }.apply { visibility = View.GONE }
+        stockB = btn(R.drawable.cam_phone, t("Камера телефона", "Камера телефону"), 0) { stock() }
+        top.addView(stockB, LinearLayout.LayoutParams(dp(48), dp(48))); top.addView(nightB, LinearLayout.LayoutParams(dp(48), dp(48)))
         top.addView(gridB, LinearLayout.LayoutParams(dp(48), dp(48))); top.addView(flashB, LinearLayout.LayoutParams(dp(48), dp(48)))
         root.addView(top, FrameLayout.LayoutParams(fill, dp(56)))
         timer = TextView(this).apply { setTextColor(Color.WHITE); textSize = 15f; typeface = android.graphics.Typeface.create("sans-serif-medium", 0); background = round(0xFFE5382E.toInt(), 14); setPadding(dp(12), dp(4), dp(12), dp(4)); visibility = View.GONE }
@@ -818,7 +896,7 @@ class CamActivity : Activity(), LifecycleOwner {
         val right = FrameLayout(this)
         flipB = btn(R.drawable.cam_flip, t("Другая камера", "Інша камера"), 0x24FFFFFF) {
             if (busy || rec != null || swapping) return@btn
-            chip(null); pin = null; macro = false; said = ""; front = !front; box.animate().scaleX(.96f).scaleY(.96f).alpha(.35f).setDuration(120).withEndAction { bind(); box.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(220).setStartDelay(160).start() }.setStartDelay(0).start()
+            chip(null); pin = null; macro = false; night = false; said = ""; front = !front; markNight(); box.animate().scaleX(.96f).scaleY(.96f).alpha(.35f).setDuration(120).withEndAction { bind(); box.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(220).setStartDelay(160).start() }.setStartDelay(0).start()
         }
         right.addView(flipB, FrameLayout.LayoutParams(dp(50), dp(50), Gravity.CENTER_VERTICAL or Gravity.END))
         row.addView(right, LinearLayout.LayoutParams(0, dp(84), 1f))
@@ -864,7 +942,7 @@ class CamActivity : Activity(), LifecycleOwner {
                     if (canVideo()) hold = Runnable {
                         hold = null
                         val go = { if (down) { zy = 0f; z0 = z; if (!startRec()) { down = false; shut.press(false) } } }
-                        if (down) { if (vid != null) go() else swap(null, z, go) }
+                        if (down) { if (vid != null) go() else { night = false; swap(null, z, go); markNight() } }
                     }.also { main.postDelayed(it, 380) }
                 }
                 MotionEvent.ACTION_MOVE -> if (rec != null && down) { val dy = -e.y - zy; if (dy > dp(20)) setZoom(exp(ln(z0) + (ln(minOf(zMax, 10f)) - ln(z0)).coerceAtLeast(0f) * ((dy - dp(20)) / dp(260)).coerceIn(0f, 1f))) }

@@ -20,8 +20,8 @@ class Lens(val id: String, val open: String, val phys: String?, val mm: Float, v
 
 /** Все задние объективы телефона и решение, какой из них сейчас нужен. */
 object Lenses {
-    /** near — самый близкий фокус в диоптриях (1/метр), 0 — объектив без автофокуса. */
-    class Raw(val id: String, val parent: String?, val focal: Float, val diag: Float, val near: Float)
+    /** near — самый близкий фокус в диоптриях (1/метр), 0 — объектив без автофокуса; mp — мегапиксели (0 — неизвестно). */
+    class Raw(val id: String, val parent: String?, val focal: Float, val diag: Float, val near: Float, val mp: Float = 0f)
 
     /** «Круглое» приближение объектива: 2,91 — это 3×, 0,57 — это 0,6×. */
     fun nice(b: Float): Float {
@@ -32,6 +32,7 @@ object Lenses {
     fun plan(raw: List<Raw>, first: String): List<Lens> {
         val all = raw.filter { it.focal > 0f && it.diag > 0f }.map { it to it.focal * 43.27f / it.diag }
         if (all.isEmpty()) return emptyList()
+        val best = all.maxOf { it.first.mp }
         // Основной объектив: тот, с которым открывается камера телефона (обычный угол, около 24 мм)
         val home = all.filter { it.first.parent == first || it.first.id == first }.ifEmpty { all }
         val main = home.minByOrNull { abs(ln(it.second / 25f)) }!!
@@ -39,6 +40,8 @@ object Lenses {
         // Камеру, которая открывается сама, берём охотнее, чем объектив внутри общей
         for ((r, mm) in all.sortedBy { if (it.first === main.first) 0 else if (it.first.parent == null) 1 else 2 }) {
             val x = if (r === main.first) 1f else nice(mm / main.second)
+            // Почти такой же угол, как у основной, или датчик на 2 Мп (глубина, дешёвое макро) — это не отдельная камера для съёмки
+            if (r !== main.first && (x > 0.8f && x < 1.35f || r.mp > 0f && r.mp < 4.5f && best > 7f)) continue
             if (x < 0.4f || x > 15f || out.any { abs(it.mm / mm - 1) < 0.1f }) continue
             out += Lens(r.id, r.parent ?: r.id, if (r.parent == null) null else r.id, mm, r.focal, r.near, x)
         }
@@ -46,12 +49,13 @@ object Lenses {
     }
 
     private fun usable(c: CameraCharacteristics) = c.get(CameraCharacteristics.LENS_FACING) == CameraMetadata.LENS_FACING_BACK &&
-        c.get(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES)?.contains(CameraMetadata.REQUEST_AVAILABLE_CAPABILITIES_BACKWARD_COMPATIBLE) == true
+        c.get(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES)?.let { it.contains(CameraMetadata.REQUEST_AVAILABLE_CAPABILITIES_BACKWARD_COMPATIBLE) && !it.contains(CameraMetadata.REQUEST_AVAILABLE_CAPABILITIES_MONOCHROME) } == true
 
     private fun raw(id: String, parent: String?, c: CameraCharacteristics): Raw? {
         val f = c.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS)?.firstOrNull() ?: return null
         val s = c.get(CameraCharacteristics.SENSOR_INFO_PHYSICAL_SIZE) ?: return null
-        return Raw(id, parent, f, hypot(s.width, s.height), c.get(CameraCharacteristics.LENS_INFO_MINIMUM_FOCUS_DISTANCE) ?: 0f)
+        val p = c.get(CameraCharacteristics.SENSOR_INFO_PIXEL_ARRAY_SIZE)
+        return Raw(id, parent, f, hypot(s.width, s.height), c.get(CameraCharacteristics.LENS_INFO_MINIMUM_FOCUS_DISTANCE) ?: 0f, if (p == null) 0f else p.width * p.height / 1e6f)
     }
 
     fun read(m: CameraManager): List<Lens> {

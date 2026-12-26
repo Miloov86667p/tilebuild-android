@@ -23,6 +23,22 @@ class LensTest {
         assertEquals(listOf(0.6f, 1f, 2f), Lenses.plan(listOf(Raw("0", null, 5.6f, 10f, 9f), Raw("2", null, 1.9f, 5.8f, 0f), Raw("3", null, 5.7f, 5f, 2f), Raw("4", null, 5.6f, 10.1f, 9f)), "0").map { it.x })
     }
 
+    /** Разные телефоны: какие кнопки зума появятся. */
+    @Test fun phones() {
+        fun x(vararg r: Raw) = Lenses.plan(r.toList(), r[0].parent ?: r[0].id).map { it.x }
+        // недорогой: основная, сверхширокая, глубина 2 Мп, макро 2 Мп
+        assertEquals(listOf(0.6f, 1f), x(Raw("0", null, 5.2f, 9.6f, 10f, 12f), Raw("2", null, 1.8f, 5.6f, 0f, 8f), Raw("3", null, 1.8f, 3.6f, 0f, 2f), Raw("4", null, 1.77f, 3.5f, 0f, 1.9f)))
+        // одна камера
+        assertEquals(listOf(1f), x(Raw("0", null, 3.5f, 6f, 10f, 8f)))
+        // три объектива внутри общей камеры, теле 5×
+        assertEquals(listOf(0.5f, 1f, 5f), x(Raw("2", "0", 6.9f, 12.4f, 5f, 12.5f), Raw("3", "0", 2f, 7.2f, 20f, 12f), Raw("4", "0", 18f, 6.6f, 2f, 12f)))
+        // отдельные камеры без общей, теле 2×; вторая камера с таким же углом — повтор
+        assertEquals(listOf(0.6f, 1f, 2f), x(Raw("0", null, 5.6f, 10f, 9f, 12f), Raw("2", null, 1.9f, 5.8f, 0f, 12f), Raw("3", null, 5.7f, 5f, 2f, 12f), Raw("4", null, 5.0f, 9.9f, 9f, 12f)))
+        // телефон со старым датчиком 5 Мп не остаётся без камеры
+        assertEquals(listOf(1f), x(Raw("0", null, 3f, 4.5f, 0f, 5f)))
+        assertEquals(listOf(1f), x(Raw("0", null, 3f, 4.5f, 0f, 1.9f)))
+    }
+
     @Test fun tele() {
         assertNull(Lenses.tele(l, 2f, no)); assertEquals("6", Lenses.tele(l, 3f, no)!!.id); assertEquals("7", Lenses.tele(l, 10f, no)!!.id); assertEquals("6", Lenses.tele(l, 10f, setOf("7"))!!.id)
         assertEquals("2", Lenses.macro(l, no)!!.id); assertNull(Lenses.macro(l, setOf("2")))

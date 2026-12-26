@@ -1,0 +1,7 @@
+TileBuild.xcodeproj/
+dd/
+out/
+shots/
+*.log
+App/Info.plist
+Widget/Info.plist

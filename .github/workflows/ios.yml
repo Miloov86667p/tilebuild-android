@@ -1,0 +1,35 @@
+name: Build iPhone
+on:
+  push:
+    branches: ['ios*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Проект
+        run: cd ios && xcodegen generate && xcodebuild -version && xcrun simctl list devices available | grep iPhone | head
+      - name: Сборка и тесты
+        run: |
+          cd ios; set -o pipefail
+          DEV=$(xcrun simctl list devices available | grep -oE 'iPhone 1[5-7][^(]*\([0-9A-F-]{36}\)' | grep -v -i 'plus\|max\|e ' | tail -1 | grep -oE '[0-9A-F-]{36}'); echo "DEV=$DEV" >> $GITHUB_ENV
+          xcodebuild test -project TileBuild.xcodeproj -scheme TileBuild -destination "id=$DEV" -derivedDataPath dd CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=NO AD_HOC_CODE_SIGNING_ALLOWED=YES 2>&1 | tee build.log | grep -E "error:|warning: .*swift|Test Case|TEST|BUILD|Executed" | tail -80
+      - name: Как на настоящем iPhone (автосмена и экраны)
+        if: ${{ !cancelled() }}
+        run: cd ios && bash check/run.sh 2>&1 | tee check.log
+      - name: Сборка для настоящего iPhone (без подписи)
+        run: |
+          cd ios; set -o pipefail
+          xcodebuild archive -project TileBuild.xcodeproj -scheme TileBuild -destination 'generic/platform=iOS' -archivePath out/TileBuild.xcarchive CODE_SIGNING_ALLOWED=NO 2>&1 | tee arch.log | grep -E "error:|ARCHIVE" | tail -20
+          du -sh out/TileBuild.xcarchive/Products/Applications/TileBuild.app
+      - name: Снимки и журнал в ветку shots-ios
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p ios/shots && cd ios && cp check.log shots/ 2>/dev/null; grep -E "error:|warning: .*swift|Test Case|TEST|BUILD|Executed|fatal" build.log > shots/build.txt 2>/dev/null; grep -E "error:|ARCHIVE" arch.log > shots/arch.txt 2>/dev/null
+          cd shots && git init -q -b shots-ios && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "iPhone ${{ github.run_number }}" && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" shots-ios

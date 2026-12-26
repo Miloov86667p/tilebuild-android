@@ -1,0 +1,6 @@
+"NSLocationWhenInUseUsageDescription" = "Щоб відмітити прихід на об’єкт і правильно порахувати години.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Щоб зміна починалася сама, коли ви прийшли на об’єкт. Поки зміна не почалася, ваше місце нікому не надсилається.";
+"NSCameraUsageDescription" = "Щоб зробити фото роботи для звіту або чату.";
+"NSMicrophoneUsageDescription" = "Щоб записати голосове повідомлення або відео зі звуком.";
+"NSPhotoLibraryUsageDescription" = "Щоб додати фото роботи до звіту або чату.";
+"NSPhotoLibraryAddUsageDescription" = "Щоб зберегти фото з програми у вашу галерею.";

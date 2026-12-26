@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><body style="margin:0;background:#000;color:#fff;font:17px -apple-system;padding:70px 20px"><h2>Проверка моста</h2><pre id="o" style="white-space:pre-wrap;font:15px ui-monospace"></pre><script>
+var L=[],o=document.getElementById('o'),say=function(k,v){L.push([k,v]);o.textContent=L.map(function(x){return x[0]+': '+JSON.stringify(x[1])}).join('\n');fetch('/note',{method:'POST',body:JSON.stringify([k,v])})};
+var B=window.TBBridge;say('мост',B?Object.keys(B).length:0);say('standalone',navigator.standalone);say('версия',B.appVersion());B.bar('#000000',false);
+window.__auto=function(){say('auto',[B.autoState(),B.trackingOn()])};
+navigator.permissions.query({name:'geolocation'}).then(function(r){say('геолокация',r.state)});
+navigator.geolocation.getCurrentPosition(function(p){say('место',[p.coords.latitude.toFixed(3),p.coords.longitude.toFixed(3)]);
+ B.autoShift(JSON.stringify({mode:'auto',uid:'me',base:'b/q1/',apiKey:'k',projectId:'p',refresh:'r',lang:'uk',open:'',sites:[{id:'s1',n:'ЖК «Приклад»',a:50.45,o:30.52,r:200},{id:'s2',n:'Другий',a:50.60,o:30.70,r:200}]}));say('автосмена',B.autoState())},function(e){say('место-ошибка',e.code)},{timeout:15000});
+window.__saved=function(i,k){say('галерея',k)};
+setTimeout(function(){var c=document.createElement('canvas');c.width=c.height=40;c.getContext('2d').fillRect(0,0,40,40);B.save('x1',c.toDataURL('image/png'),'проба.png')},3000);
+</script></body>

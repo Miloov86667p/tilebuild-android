@@ -1,0 +1,75 @@
+name: TileBuild
+options:
+  bundleIdPrefix: app.web
+  deploymentTarget: { iOS: "15.0" }
+  developmentLanguage: uk
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    GENERATE_INFOPLIST_FILE: NO
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  TileBuild:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies: [{ target: TileBuildWidget }]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.web.tilebuild
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: App/TileBuild.entitlements
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: TileBuild
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: uk
+        CFBundleLocalizations: [uk, ru, en]
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: { UIColorName: LaunchBg, UIImageName: LaunchLogo, UIImageRespectsSafeAreaInsets: true }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIBackgroundModes: [location, remote-notification]
+        WKAppBoundDomains: [tilebuild.web.app]
+        NSAppTransportSecurity: { NSAllowsLocalNetworking: true }
+        NSLocationWhenInUseUsageDescription: "Щоб відмітити прихід на об’єкт і правильно порахувати години."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "Щоб зміна починалася сама, коли ви прийшли на об’єкт. Поки зміна не почалася, ваше місце нікому не надсилається."
+        NSCameraUsageDescription: "Щоб зробити фото роботи для звіту або чату."
+        NSMicrophoneUsageDescription: "Щоб записати голосове повідомлення або відео зі звуком."
+        NSPhotoLibraryUsageDescription: "Щоб додати фото роботи до звіту або чату."
+        NSPhotoLibraryAddUsageDescription: "Щоб зберегти фото з програми у вашу галерею."
+  TileBuildWidget:
+    type: app-extension
+    platform: iOS
+    sources: [Widget, App/Shared.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.web.tilebuild.widget
+        CODE_SIGN_ENTITLEMENTS: Widget/Widget.entitlements
+        SKIP_INSTALL: YES
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: TileBuild
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+  TileBuildTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies: [{ target: TileBuild }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: app.web.tilebuild.tests } }
+schemes:
+  TileBuild:
+    build: { targets: { TileBuild: all } }
+    test: { targets: [TileBuildTests] }
+    run: { config: Debug }
+    archive: { config: Release }

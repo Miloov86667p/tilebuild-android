@@ -1,0 +1,6 @@
+"NSLocationWhenInUseUsageDescription" = "To confirm your arrival at a work site and count hours correctly.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "So a shift can start by itself when you arrive at a work site. Until a shift starts, your location is not sent to anyone.";
+"NSCameraUsageDescription" = "To take photos of your work for a report or chat.";
+"NSMicrophoneUsageDescription" = "To record a voice message or a video with sound.";
+"NSPhotoLibraryUsageDescription" = "To add photos of your work to a report or chat.";
+"NSPhotoLibraryAddUsageDescription" = "To save photos from the app to your library.";

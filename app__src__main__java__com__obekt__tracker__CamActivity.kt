@@ -55,7 +55,9 @@ import androidx.camera.camera2.interop.ExperimentalCamera2Interop
 import androidx.camera.core.AspectRatio
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.CameraState
 import androidx.camera.core.FocusMeteringAction
+import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
@@ -181,6 +183,7 @@ class CamActivity : Activity(), LifecycleOwner {
     private var macro = false
     private var dig = 1f                    // обрезка кадра, когда объектив включён напрямую
     private val bad = HashSet<String>()     // объективы, которые не запустились
+    private val bare = HashSet<String>()    // объективы, которым не подошёл первый способ запуска
     private var tries = 0
     private var gen = 0                     // номер запуска камеры
     @Volatile private var frames = 0
@@ -331,6 +334,16 @@ class CamActivity : Activity(), LifecycleOwner {
             v.targetRotation = rot
             cam = p.bindToLifecycle(this, sel, pre, ic, v); vid = v
         } catch (e: Throwable) { try { p.unbindAll() } catch (x: Throwable) {} }
+        // Объектив внутри общей камеры: с потоком анализа CameraX не ставит потокам «назначение»,
+        // которое у отдельных объективов часто не поддержано («stream use case not supported»)
+        if (ph != null && n.id !in bare && Build.VERSION.SDK_INT >= 28) try {
+            val can = Lenses.sizes(cm(), ph, false).toHashSet()
+            val ab = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                .setResolutionSelector(ResolutionSelector.Builder().setAspectRatioStrategy(r43).setResolutionStrategy(ResolutionStrategy(Size(640, 480), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER)).setResolutionFilter { l, _ -> l.filter { it in can }.ifEmpty { l } }.build())
+            Camera2Interop.Extender(ab).setPhysicalCameraId(ph)
+            val an = ab.build(); an.setAnalyzer(mainExecutor()) { it.close() }
+            cam = p.bindToLifecycle(this, sel, pre, ic, an)
+        } catch (e: Throwable) { bare += n.id; try { p.unbindAll() } catch (x: Throwable) {} }
         if (cam == null) try { cam = p.bindToLifecycle(this, sel, pre, ic) } catch (e: Throwable) {
             if (n == null) return fail()
             bad += n.id; pin = null; return bind()
@@ -351,7 +364,11 @@ class CamActivity : Activity(), LifecycleOwner {
             z = st.zoomRatio; mark()
         }
         // объектив включён, но картинки нет — возвращаем обычный режим
-        if (n != null) main.postDelayed({ if (my == gen && frames < 3 && !closed && reg.currentState.isAtLeast(Lifecycle.State.RESUMED)) { bad += n.id; pin = null; bind() } }, 2800)
+        if (n != null) {
+            val no = Runnable { if (my == gen && frames < 3 && !closed && reg.currentState.isAtLeast(Lifecycle.State.RESUMED)) { if (ph != null && bare.add(n.id)) bind() else { bad += n.id; pin = null; bind() } } }
+            main.postDelayed(no, 2500)
+            me.cameraInfo.cameraState.observe(this) { if (my == gen && it?.error?.code == CameraState.ERROR_STREAM_CONFIG) { main.removeCallbacks(no); main.post(no) } }
+        }
         settle(900)
     }
 
@@ -426,7 +443,7 @@ class CamActivity : Activity(), LifecycleOwner {
         pin = l; if (l == null) macro = false; z = v; said = ""
         val my = gen + 1
         bind(); markMacro()
-        main.postDelayed({ if (swapping && gen >= my) landed() }, 3600)
+        main.postDelayed({ if (swapping && gen >= my) landed() }, 6000)
     }
 
     private fun freeze() {

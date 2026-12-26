@@ -1,7 +1,7 @@
 name: Build APK
 on:
   push:
-    branches-ignore: [shots]
+    branches-ignore: [shots, unsigned, signed]
   workflow_dispatch:
 permissions:
   contents: write
@@ -44,11 +44,12 @@ jobs:
         with:
           name: TileBuild-apk
           path: app/build/outputs/apk/debug/app-debug.apk
-      - name: Опубликовать APK для скачивания
-        if: github.ref == 'refs/heads/main'
+      - name: Передать сборку на подпись
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk TileBuild.apk
-          gh release delete latest --yes --cleanup-tag || true
-          gh release create latest TileBuild.apk --title "TileBuild build ${{ github.run_number }}" --notes "Нажмите на TileBuild.apk, чтобы скачать приложение"
+          mkdir out && cp app/build/outputs/apk/debug/app-debug.apk out/app.apk && echo "${{ github.run_number }}" > out/build.txt
+          cp "$(ls -d $ANDROID_HOME/build-tools/3[4-9]* | sort -V | tail -1)/lib/apksigner.jar" out/
+          cd out && git init -q -b unsigned && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Сборка ${{ github.run_number }} из ${{ github.ref_name }}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" unsigned

@@ -11,19 +11,12 @@ android {
         targetSdk = 34
         // Номер сборки берётся из GitHub (run_number + 1000), чтобы приложение само узнавало о новых версиях
         versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1) + 1000
-        versionName = "2.4"
+        versionName = "2.5"
         // Адрес сайта TileBuild (если сайт переедет, замените здесь)
         buildConfigField("String", "SITE_URL", "\"https://tilebuild.web.app/\"")
     }
-    // Постоянный ключ подписи: новые версии ставятся поверх старых как обновление
-    signingConfigs {
-        getByName("debug") {
-            storeFile = file("tb.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
-        }
-    }
+    // Сборка на GitHub подписана временным ключом. Настоящей подписью приложение подписывается отдельно,
+    // ключ в репозитории не хранится; публикует его workflow publish.yml и только с нужной подписью.
     buildFeatures { buildConfig = true }
     buildTypes { release { isMinifyEnabled = false } }
     compileOptions {

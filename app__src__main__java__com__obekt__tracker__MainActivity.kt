@@ -142,6 +142,60 @@ class MainActivity : Activity() {
         try { if (TeamWidget.ids(this).isNotEmpty()) { WidgetWorker.schedule(this); TeamWidget.arm(this); TeamWidget.refreshAsync(this, null) } } catch (e: Throwable) {}
     }
 
+    // ---------- сайт ДТЭК на телефоне ----------
+    private var dw: WebView? = null
+    private var dwUrl = ""
+    private val dwH = android.os.Handler(android.os.Looper.getMainLooper())
+    private val dwKill = Runnable { dwStop() }
+
+    private fun dwStop() { dw?.let { try { root.removeView(it); it.destroy() } catch (e: Throwable) {} }; dw = null; dwUrl = "" }
+
+    private fun dtekEnd(id: String, json: String) { js("window.__dtek&&__dtek(" + org.json.JSONObject.quote(id) + "," + org.json.JSONObject.quote(json) + ")") }
+
+    private fun dtekRun(id: String, region: String, script: String) {
+        val host = mapOf("kyiv" to "kem", "kyiv-region" to "krem", "dnipro" to "dnem", "odesa" to "oem")[region] ?: return dtekEnd(id, "{\"err\":\"net\"}")
+        val url = "https://www.dtek-$host.com.ua/ua/shutdowns"
+        dwH.removeCallbacks(dwKill)
+        if (dw == null || dwUrl != url) {
+            dwStop()
+            val v = WebView(this)
+            v.settings.javaScriptEnabled = true
+            v.settings.domStorageEnabled = true
+            v.webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+                    !(request.url.host ?: "").endsWith("dtek-$host.com.ua")
+            }
+            root.addView(v, 0, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            dw = v; dwUrl = url
+            v.loadUrl(url)
+        }
+        val v = dw!!
+        val t0 = System.currentTimeMillis()
+        var sent = false
+        val step = object : Runnable {
+            override fun run() {
+                if (dw !== v) return dtekEnd(id, "{\"err\":\"net\"}")
+                val late = System.currentTimeMillis() - t0 > 30000
+                val here = (Uri.parse(v.url ?: "").host ?: "").endsWith("dtek-$host.com.ua")
+                val again = this
+                if (!sent) {
+                    if (late) { dwStop(); return dtekEnd(id, "{\"err\":\"check\"}") }
+                    if (!here) { dwH.postDelayed(again, 300); return }
+                    v.evaluateJavascript("(function(){try{return !!(DisconSchedule&&DisconSchedule.streets)}catch(e){return false}})()") { r ->
+                        if (r == "true") { sent = true; v.evaluateJavascript("window.__tbr=null;$script", null) }
+                        dwH.postDelayed(again, 300)
+                    }
+                } else v.evaluateJavascript("window.__tbr||''") { r ->
+                    val o = try { org.json.JSONTokener(r).nextValue() as? String ?: "" } catch (e: Throwable) { "" }
+                    if (o.isNotEmpty()) { dtekEnd(id, o); dwH.postDelayed(dwKill, 120000) }
+                    else if (late) { dwStop(); dtekEnd(id, "{\"err\":\"net\"}") }
+                    else dwH.postDelayed(again, 200)
+                }
+            }
+        }
+        dwH.post(step)
+    }
+
     fun js(code: String) { runOnUiThread { try { web.evaluateJavascript(code, null) } catch (e: Throwable) {} } }
 
     private fun missing(r: PermissionRequest): List<String> {
@@ -301,6 +355,11 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun updateApp() { try { Updater.manual(this@MainActivity) } catch (e: Throwable) { updateState("fail:" + e.message) } }
+
+        // Очередь дома на сайте ДТЭК: страница открывается на самом телефоне, как в обычном браузере.
+        // script выполняется только на сайтах ДТЭК и кладёт ответ в window.__tbr; ответ приходит в window.__dtek(id, json)
+        @JavascriptInterface
+        fun dtek(id: String, region: String, script: String) { runOnUiThread { try { dtekRun(id, region, script) } catch (e: Throwable) { dtekEnd(id, "{\"err\":\"net\"}") } } }
 
         // Поставить виджет «График света» на рабочий стол; false — телефон так не умеет
         @JavascriptInterface

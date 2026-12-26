@@ -57,7 +57,6 @@ import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.CameraState
 import androidx.camera.core.FocusMeteringAction
-import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
@@ -328,22 +327,13 @@ class CamActivity : Activity(), LifecycleOwner {
         val pre = pb.build(); val ic = ib.build()
         p.unbindAll(); vid = null
         cam = null
+        if (n != null || pinned) try { hints(p, n?.open ?: "", ph == null || n.id in bare); pinned = n != null } catch (e: Throwable) {}
         if (withVideo && ph == null) try {
             val q = QualitySelector.fromOrderedList(listOf(Quality.FHD, Quality.HD, Quality.SD), FallbackStrategy.lowerQualityOrHigherThan(Quality.SD))
             val v = VideoCapture.withOutput(Recorder.Builder().setQualitySelector(q).setTargetVideoEncodingBitRate(6_000_000).build())
             v.targetRotation = rot
             cam = p.bindToLifecycle(this, sel, pre, ic, v); vid = v
         } catch (e: Throwable) { try { p.unbindAll() } catch (x: Throwable) {} }
-        // Объектив внутри общей камеры: с потоком анализа CameraX не ставит потокам «назначение»,
-        // которое у отдельных объективов часто не поддержано («stream use case not supported»)
-        if (ph != null && n.id !in bare && Build.VERSION.SDK_INT >= 28) try {
-            val can = Lenses.sizes(cm(), ph, false).toHashSet()
-            val ab = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                .setResolutionSelector(ResolutionSelector.Builder().setAspectRatioStrategy(r43).setResolutionStrategy(ResolutionStrategy(Size(640, 480), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER)).setResolutionFilter { l, _ -> l.filter { it in can }.ifEmpty { l } }.build())
-            Camera2Interop.Extender(ab).setPhysicalCameraId(ph)
-            val an = ab.build(); an.setAnalyzer(mainExecutor()) { it.close() }
-            cam = p.bindToLifecycle(this, sel, pre, ic, an)
-        } catch (e: Throwable) { bare += n.id; try { p.unbindAll() } catch (x: Throwable) {} }
         if (cam == null) try { cam = p.bindToLifecycle(this, sel, pre, ic) } catch (e: Throwable) {
             if (n == null) return fail()
             bad += n.id; pin = null; return bind()
@@ -371,6 +361,44 @@ class CamActivity : Activity(), LifecycleOwner {
         }
         settle(900)
     }
+
+    private var pinned = false
+    private var plans: Map<*, *>? = null
+
+    /**
+     * CameraX 1.4 помечает потоки «назначением» по общей камере, а отдельный объектив внутри неё такие метки часто
+     * не понимает, и камера не запускается («stream use case not supported»). Для прямого запуска объектива метки выключаем.
+     * Настройки для этого в библиотеке нет, поэтому меняем её внутренний признак; не вышло — работает обычный режим.
+     */
+    private fun hints(p: ProcessCameraProvider, id: String, on: Boolean) {
+        val map = plans ?: run {
+            var row: List<Any> = listOf(p); val seen = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Any, Boolean>()); var hit: Map<*, *>? = null
+            for (step in 0..4) {
+                val next = ArrayList<Any>()
+                for (o in row) {
+                    var c: Class<*>? = o.javaClass
+                    while (c != null && c.name.startsWith("androidx.camera.")) {
+                        for (f in c.declaredFields) {
+                            val v = try { f.isAccessible = true; f.get(o) } catch (e: Throwable) { null } ?: continue
+                            if (v is Map<*, *>) { if (v.values.firstOrNull()?.javaClass?.simpleName == "SupportedSurfaceCombination") hit = v }
+                            else if (v.javaClass.name.startsWith("androidx.camera.") && seen.add(v)) next += v
+                        }
+                        c = c.superclass
+                    }
+                }
+                if (hit != null) break
+                row = next
+            }
+            hit?.also { plans = it } ?: return
+        }
+        for ((k, v) in map) {
+            if (v == null) continue
+            val f = v.javaClass.getDeclaredField("mIsStreamUseCaseSupported"); f.isAccessible = true
+            if (k == id && !on) { if (f.getBoolean(v)) { f.setBoolean(v, false); muted += v } }
+            else if (muted.remove(v)) f.setBoolean(v, true)
+        }
+    }
+    private val muted: MutableSet<Any> = java.util.Collections.newSetFromMap(java.util.IdentityHashMap())
 
     private fun has(p: ProcessCameraProvider, s: CameraSelector) = try { p.hasCamera(s) } catch (e: Throwable) { false }
     private fun canVideo() = withVideo && (vid != null || pin?.phys != null)

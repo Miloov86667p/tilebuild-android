@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <color name="bg">#F3F0EA</color>
+    <color name="bg">#F4F5F6</color>
     <!-- Тема следует за телефоном: светлая днём, тёмная ночью (от неё зависят заставка и полосы сверху и снизу) -->
     <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>

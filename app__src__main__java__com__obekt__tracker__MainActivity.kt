@@ -69,7 +69,7 @@ class MainActivity : Activity() {
         // Фон сразу по теме: выбранной в программе или, если там «Авто», по теме телефона (чтобы при запуске не мигал чужой цвет)
         wasNight = isNight()
         val th = getSharedPreferences("tb", Context.MODE_PRIVATE).getString("theme", "auto")
-        val savedBg = if (th == "dark" || (th != "light" && wasNight)) Color.BLACK else Color.parseColor("#F3F0EA")
+        val savedBg = if (th == "dark" || (th != "light" && wasNight)) Color.BLACK else Color.parseColor("#F4F5F6")
         setBar(savedBg, savedBg != Color.BLACK)
         window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(savedBg))
         askStartupPermissions()

@@ -22,6 +22,6 @@ enum Shared {
     }
     static var lang: String { get { box.string(forKey: "lang") ?? "" } set { box.set(newValue, forKey: "lang") } }
     /// Украинский или русский: как в программе, а если там «как в телефоне» — по языку телефона
-    static var uk: Bool { lang == "uk" || (lang != "ru" && !(Locale.preferredLanguages.first ?? "uk").hasPrefix("ru")) }
+    static var uk: Bool { lang != "ru" }
     static func t(_ ru: String, _ ua: String) -> String { uk ? ua : ru }
 }

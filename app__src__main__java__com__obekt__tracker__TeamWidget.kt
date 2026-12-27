@@ -176,7 +176,7 @@ class TeamWidget : AppWidgetProvider() {
 
             return open.map {
                 val uid = str(it, "uid")
-                Row(names[uid] ?: "Сотрудник", str(it, "siteName"), num(it, "ts"), outs[uid] ?: 0L)
+                Row(names[uid] ?: "Працівник", str(it, "siteName"), num(it, "ts"), outs[uid] ?: 0L)
             }.sortedBy { it.start }
         }
 

@@ -78,8 +78,8 @@ object Updater {
             }
             sp.edit().putInt("nb", build).putLong("nt", System.currentTimeMillis()).apply()
             notify(
-                ctx, "Разрешите обновления TileBuild",
-                "Нажмите и включите «Разрешить из этого источника», дальше приложение будет обновляться само",
+                ctx, W.t(ctx, "Разрешите обновления TileBuild", "Дозвольте оновлення TileBuild"),
+                W.t(ctx, "Нажмите и включите «Разрешить из этого источника», дальше приложение будет обновляться само", "Натисніть і ввімкніть «Дозволити з цього джерела», далі застосунок оновлюватиметься сам"),
                 PendingIntent.getActivity(
                     ctx, 11, Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + ctx.packageName)),
                     PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0)
@@ -114,7 +114,7 @@ object Updater {
 
     fun notify(ctx: Context, title: String, text: String, pi: PendingIntent) {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CH, "Обновления", NotificationManager.IMPORTANCE_LOW))
+        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CH, W.t(ctx, "Обновления", "Оновлення"), NotificationManager.IMPORTANCE_LOW))
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, CH) else Notification.Builder(ctx)
         nm.notify(78, b.setSmallIcon(R.drawable.ic_launcher).setContentTitle(title).setContentText(text).setContentIntent(pi).setAutoCancel(true).build())
     }
@@ -135,7 +135,7 @@ class InstallReceiver : BroadcastReceiver() {
             val sp = ctx.getSharedPreferences("tbu", Context.MODE_PRIVATE)
             sp.edit().putInt("nb", sp.getInt("pb", 0)).putLong("nt", System.currentTimeMillis()).apply()
             Updater.notify(
-                ctx, "Доступно обновление TileBuild", "Нажмите, чтобы установить",
+                ctx, W.t(ctx, "Доступно обновление TileBuild", "Доступне оновлення TileBuild"), W.t(ctx, "Нажмите, чтобы установить", "Натисніть, щоб установити"),
                 PendingIntent.getActivity(ctx, 12, c, PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0))
             )
         } else if (st != PackageInstaller.STATUS_SUCCESS) {

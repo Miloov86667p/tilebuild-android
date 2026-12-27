@@ -49,14 +49,11 @@ object W {
         e.apply()
     }
 
-    // ---------- язык: как в программе, иначе как в телефоне ----------
+    // ---------- язык: украинский, пока в программе не выбрали русский ----------
 
     fun uk(ctx: Context): Boolean {
         val l = prefs(ctx).getString("lang", "") ?: ""
-        if (l.isNotEmpty()) return l == "uk"
-        val c = ctx.resources.configuration
-        for (i in 0 until c.locales.size()) { val s = c.locales[i].language; if (s == "uk") return true; if (s == "ru") return false }
-        return false
+        return l != "ru"
     }
 
     fun t(ctx: Context, ru: String, uk: String) = if (uk(ctx)) uk else ru

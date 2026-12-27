@@ -27,10 +27,10 @@ class PushService : FirebaseMessagingService() {
         val body = d["body"] ?: m.notification?.body ?: ""
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= 26) {
-            nm.createNotificationChannel(NotificationChannel("tb", "Сообщения и задания", NotificationManager.IMPORTANCE_HIGH))
+            nm.createNotificationChannel(NotificationChannel("tb", W.t(this, "Сообщения и задания", "Повідомлення й завдання"), NotificationManager.IMPORTANCE_HIGH))
         }
         val bd = d["kind"] == "bd"
-        if (bd && Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel("bday", "Дни рождения", NotificationManager.IMPORTANCE_HIGH).apply {
+        if (bd && Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel("bday", W.t(this, "Дни рождения", "Дні народження"), NotificationManager.IMPORTANCE_HIGH).apply {
             enableLights(true); lightColor = PINK; enableVibration(true); vibrationPattern = longArrayOf(0, 120, 80, 120, 80, 400)
         })
         val open = PendingIntent.getActivity(

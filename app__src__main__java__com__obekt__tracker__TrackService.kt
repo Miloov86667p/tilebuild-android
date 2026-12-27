@@ -83,7 +83,7 @@ class TrackService : Service() {
     private fun startFg() {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= 26) {
-            nm.createNotificationChannel(NotificationChannel(CH, "Смена идёт", NotificationManager.IMPORTANCE_LOW))
+            nm.createNotificationChannel(NotificationChannel(CH, W.t(this, "Смена идёт", "Зміна триває"), NotificationManager.IMPORTANCE_LOW))
         }
         val pi = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java),
@@ -91,8 +91,8 @@ class TrackService : Service() {
         )
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CH) else Notification.Builder(this)
         val n = b.setSmallIcon(R.drawable.ic_launcher)
-            .setContentTitle("TileBuild: смена идёт")
-            .setContentText("Место передаётся руководителю до завершения смены")
+            .setContentTitle(W.t(this, "TileBuild: смена идёт", "TileBuild: зміна триває"))
+            .setContentText(W.t(this, "Место передаётся руководителю до завершения смены", "Місце передається керівнику до завершення зміни"))
             .setOngoing(true)
             .setContentIntent(pi)
             .build()

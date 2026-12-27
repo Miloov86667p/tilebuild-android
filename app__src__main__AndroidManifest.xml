@@ -45,7 +45,7 @@
         <receiver
             android:name=".TeamWidget"
             android:exported="true"
-            android:label="TileBuild: кто на смене">
+            android:label="TileBuild: хто на зміні">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -56,7 +56,7 @@
         <receiver
             android:name=".LightWidget"
             android:exported="true"
-            android:label="TileBuild: график света">
+            android:label="TileBuild: графік світла">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

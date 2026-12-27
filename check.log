@@ -1,0 +1,49 @@
+app.web.tilebuild: 17599
+СТРАНИЦА ["мост",20]
+СТРАНИЦА ["standalone",true]
+СТРАНИЦА ["версия",1]
+СТРАНИЦА ["геолокация","granted"]
+СТРАНИЦА ["место",["50.700","30.900"]]
+СТРАНИЦА ["автосмена","ok"]
+СТРАНИЦА ["галерея",true]
+Detected file type 'PNG' from extension
+Wrote screenshot to: shots/1-bridge.png
+=== далеко от объектов: наружу ничего не ушло?
+запросов к базе: 0
+=== программу свернули, человек пришёл на объект
+Parsed 2 waypoints
+смена началась сама: 0 []
+место во время смены: []
+Detected file type 'PNG' from extension
+Wrote screenshot to: shots/2-background.png
+=== вернулись в программу
+app.web.tilebuild: 17599
+POST /b/q1:runQuery {"structuredQuery":{"select":{"fields":[{"fieldPath":"uid"},{"fieldPath":"outAt"},{"fieldPath":"siteId"}]},"where":{"fieldFilter":{"op":"GREATER_THAN","value":{"integerValue":"1798307992491"},"field":{"fieldPath":"ts"}}},"from":[{"collectionId":"checkins"}]}}
+POST /b/q1/checkins?documentId=F408DAC86A77472189F4 {"fields":{"siteName":{"stringValue":"ЖК «Приклад»"},"lat":{"doubleValue":50.451287250273886},"ts":{"integerValue":"1798379992491"},"uid":{"stringValue":"me"},"lng":{"doubleValue":30.520714861918478},"auto":{"integerValue":"1"},"siteId":{"stringValue":"s1"},"d
+СТРАНИЦА ["auto",["ok",true]]
+GET /b/q1/checkins/F408DAC86A77472189F4 
+PATCH /b/q1/loc/me {"fields":{"lat":{"doubleValue":50.450099999999999},"lng":{"doubleValue":30.520099999999999},"cid":{"stringValue":"F408DAC86A77472189F4"},"ts":{"integerValue":"1798379994414"},"site":{"stringValue":"s1"},"out":{"nullValue":null},"acc":{"integerValue":"5"}}}
+Detected file type 'PNG' from extension
+Wrote screenshot to: shots/3-back.png
+['мост', 20]
+['standalone', True]
+['версия', 1]
+['геолокация', 'granted']
+['место', ['50.700', '30.900']]
+['автосмена', 'ok']
+['галерея', True]
+['auto', ['ok', True]]
+=== нет связи
+app.web.tilebuild: 24208
+check/run.sh: line 19: 16745 Terminated: 15          python3 check/server.py
+Detected file type 'PNG' from extension
+Wrote screenshot to: shots/4-offline.png
+=== настоящий сайт
+app.web.tilebuild: 25231
+Detected file type 'PNG' from extension
+Wrote screenshot to: shots/5-light.png
+app.web.tilebuild: 26682
+Detected file type 'PNG' from extension
+Wrote screenshot to: shots/5-dark.png
+Timestamp               Ty Process[PID:TID]
+2026-12-27 14:00:07.888 F  TileBuild[24208:11698] [com.apple.WebKit:Process] Networking process (0x113148100) took 1.090530 seconds to launch

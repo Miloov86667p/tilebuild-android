@@ -1,0 +1,60 @@
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/runner/work/tilebuild-android/tilebuild-android/ios/dd/Build/Products/Debug-iphonesimulator/TileBuild.app/PlugIns/TileBuildWidget.appex -signing-cert - -info-plist-path /Users/runner/work/tilebuild-android/tilebuild-android/ios/dd/Build/Products/Debug-iphonesimulator/TileBuild.app/Info.plist
+
+RegisterExecutionPolicyException /Users/runner/work/tilebuild-android/tilebuild-android/ios/dd/Build/Products/Debug-iphonesimulator/TileBuild.app (in target 'TileBuild' from project 'TileBuild')
+    cd /Users/runner/work/tilebuild-android/tilebuild-android/ios
+    builtin-RegisterExecutionPolicyException /Users/runner/work/tilebuild-android/tilebuild-android/ios/dd/Build/Products/Debug-iphonesimulator/TileBuild.app
+
+Validate /Users/runner/work/tilebuild-android/tilebuild-android/ios/dd/Build/Products/Debug-iphonesimulator/TileBuild.app (in target 'TileBuild' from project 'TileBuild')
+    cd /Users/runner/work/tilebuild-android/tilebuild-android/ios
+    builtin-validationUtility /Users/runner/work/tilebuild-android/tilebuild-android/ios/dd/Build/Products/Debug-iphonesimulator/TileBuild.app -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/tilebuild-android/tilebuild-android/ios/dd/Build/Products/Debug-iphonesimulator/TileBuild.app (in target 'TileBuild' from project 'TileBuild')
+    cd /Users/runner/work/tilebuild-android/tilebuild-android/ios
+    /usr/bin/touch -c /Users/runner/work/tilebuild-android/tilebuild-android/ios/dd/Build/Products/Debug-iphonesimulator/TileBuild.app
+
+2026-12-27 13:54:22.735985+0000 TileBuild[14625:44835] [default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: A8A45502-0467-4A60-AFB1-9E9A960BC5F3])
+2026-12-27 13:54:24.483866+0000 TileBuild[14625:43912] [Process] WebContent process (0x1100a80c0) took 1.900378 seconds to launch
+2026-12-27 13:54:24.608613+0000 TileBuild[14625:43912] [Process] GPU process (0x1101081e0) took 1.949418 seconds to launch
+2026-12-27 13:54:24.836115+0000 TileBuild[14625:43912] [Process] Networking process (0x110128100) took 2.108407 seconds to launch
+2026-12-27 13:54:25.132840+0000 TileBuild[14625:43912] [ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2026-12-27 13:54:25.133221+0000 TileBuild[14625:43912] [ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2026-12-27 13:54:25.133381+0000 TileBuild[14625:43912] [ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+2026-12-27 13:54:25.367047+0000 TileBuild[14625:43912] [ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2026-12-27 13:54:25.536348+0000 TileBuild[14625:45028] [ResourceLoadStatistics] WebContent[14970] Unable to filter tracking query parameters (missing data)
+Test Suite 'All tests' started at 2026-12-27 13:54:31.391.
+Test Suite 'TileBuildTests.xctest' started at 2026-12-27 13:54:31.394.
+Test Suite 'RulesTests' started at 2026-12-27 13:54:31.394.
+Test Case '-[TileBuildTests.RulesTests testCheckinFitsBaseRules]' started.
+Test Case '-[TileBuildTests.RulesTests testCheckinFitsBaseRules]' passed (0.013 seconds).
+Test Case '-[TileBuildTests.RulesTests testConfig]' started.
+Test Case '-[TileBuildTests.RulesTests testConfig]' passed (0.005 seconds).
+Test Case '-[TileBuildTests.RulesTests testFree]' started.
+Test Case '-[TileBuildTests.RulesTests testFree]' passed (0.003 seconds).
+Test Case '-[TileBuildTests.RulesTests testInside]' started.
+Test Case '-[TileBuildTests.RulesTests testInside]' passed (0.004 seconds).
+Test Case '-[TileBuildTests.RulesTests testNearest]' 2026-12-27 13:54:31.449945+0000 TileBuild[14625:45028] [ResourceLoadStatistics] WebContent[14970] Unable to hide query parameters from script (missing data)
+started.
+Test Case '-[TileBuildTests.RulesTests testNearest]' passed (0.463 seconds).
+Test Case '-[TileBuildTests.RulesTests testPhoto]' started.
+Test Case '-[TileBuildTests.RulesTests testPhoto]' passed (0.004 seconds).
+Test Suite 'RulesTests' passed at 2026-12-27 13:54:31.890.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.493 (0.495) seconds
+Test Suite 'TileBuildTests.xctest' passed at 2026-12-27 13:54:31.890.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.493 (0.496) seconds
+Test Suite 'All tests' passed at 2026-12-27 13:54:31.890.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.493 (0.500) seconds
+2026-12-27 13:54:31.902077+0000 TileBuild[14625:43912] [ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-27 13:54:33.501930+0000 TileBuild[14625:45028] [ResourceLoadStatistics] WebContent[14970] Unable to hide query parameters from script (missing data)
+2026-12-27 13:54:34.042559+0000 TileBuild[14625:45028] [ResourceLoadStatistics] WebContent[14970] Unable to hide query parameters from script (missing data)
+2026-12-27 13:54:34.043331+0000 TileBuild[14625:45028] [Loading] WebContent[14970] 0x11057c680 - Frame::injectUserScriptImmediately: Ignoring user script injection for non app-bound domain
+2026-12-27 13:54:34.257090+0000 TileBuild[14625:43912] [ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+2026-12-27 13:54:42.280 xcodebuild[1786:8466] [MT] IDETestOperationsObserverDebug: 383.141 elapsed -- Testing started completed.
+2026-12-27 13:54:42.280 xcodebuild[1786:8466] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 13:54:42.280 xcodebuild[1786:8466] [MT] IDETestOperationsObserverDebug: 383.141 sec, +383.141 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/tilebuild-android/tilebuild-android/ios/dd/Logs/Test/Test-TileBuild-2026.12.27_13-47-42-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

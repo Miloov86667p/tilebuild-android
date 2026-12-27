@@ -44,6 +44,7 @@ final class WebVC: UIViewController, WKScriptMessageHandler, WKUIDelegate, WKNav
         if #available(iOS 16.4, *) { web.isInspectable = true }
         #endif
         for v in [web!, off] { v.translatesAutoresizingMaskIntoConstraints = false; view.addSubview(v); NSLayoutConstraint.activate([v.leadingAnchor.constraint(equalTo: view.leadingAnchor), v.trailingAnchor.constraint(equalTo: view.trailingAnchor), v.topAnchor.constraint(equalTo: view.topAnchor), v.bottomAnchor.constraint(equalTo: view.bottomAnchor)]) }
+        light = traitCollection.userInterfaceStyle != .dark
         off.isHidden = true; off.again = { [weak self] in self?.load() }
         paint()
         Place.me.changed = { [weak self] in DispatchQueue.main.async { self?.sync(); self?.js("window.__auto&&__auto()") } }
@@ -52,7 +53,15 @@ final class WebVC: UIViewController, WKScriptMessageHandler, WKUIDelegate, WKNav
         net.start(queue: .global())
         load()
     }
-    private func load() { off.busy(true); web.load(URLRequest(url: WebVC.site, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 25)) }
+    private var tries = 0
+    private func load() {
+        off.busy(true); tries += 1; let n = tries
+        // сервер молчит: не держим пустой экран
+        DispatchQueue.main.asyncAfter(deadline: .now() + 9) { [weak self] in guard let s = self, s.tries == n, !s.shown else { return }; s.lost(); s.off.busy(true) }
+        web.load(URLRequest(url: WebVC.site, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 25))
+    }
+    private var shown = false
+    private func lost() { off.paint(bg, dark: !light); off.isHidden = false; off.busy(false) }
     private func paint() { view.backgroundColor = bg; web.backgroundColor = bg; web.scrollView.backgroundColor = bg; setNeedsStatusBarAppearanceUpdate() }
 
     func js(_ s: String) { web?.evaluateJavaScript(s, completionHandler: nil) }
@@ -199,11 +208,12 @@ final class WebVC: UIViewController, WKScriptMessageHandler, WKUIDelegate, WKNav
     }
 
     // ---------- страница ----------
+    func webView(_ w: WKWebView, didCommit n: WKNavigation!) { shown = true; off.isHidden = true }
     func webView(_ w: WKWebView, didFinish n: WKNavigation!) { off.isHidden = true; off.busy(false); sync() }
     func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { bad(e) }
     func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { bad(e) }
-    private func bad(_ e: Error) { if (e as NSError).code == NSURLErrorCancelled { return }; off.paint(bg, dark: !light); off.isHidden = false; off.busy(false) }
-    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { load() }
+    private func bad(_ e: Error) { if (e as NSError).code == NSURLErrorCancelled { return }; lost() }
+    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { shown = false; load() }
 
     func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler d: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let u = a.request.url else { return d(.cancel) }

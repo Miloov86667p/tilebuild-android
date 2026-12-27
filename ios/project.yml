@@ -37,6 +37,11 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UIBackgroundModes: [location, remote-notification]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - { UISceneConfigurationName: Main, UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate }
         WKAppBoundDomains: [tilebuild.web.app]
         NSAppTransportSecurity: { NSAllowsLocalNetworking: true }
         NSLocationWhenInUseUsageDescription: "Щоб відмітити прихід на об’єкт і правильно порахувати години."

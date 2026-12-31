@@ -6,23 +6,22 @@ function edStore(server) {
 }
 function edList(server, id) { const s = edStore(server).getString(id); return s ? String(s).split(',') : [] }
 function edApply(server, player, n) { server.runCommandSilent(`attribute ${player.username} minecraft:generic.max_health base set ${20 + Math.min(n, ED_MAX)}`) }
-ItemEvents.foodEaten(event => {
-  const p = event.player
-  if (!p) return
-  const id = String(p.uuid), food = String(event.item.id), list = edList(event.server, id)
+function edEat(server, p, item) {
+  const id = String(p.uuid), food = String(item.id), list = edList(server, id)
   if (list.indexOf(food) >= 0) return
   list.push(food)
-  edStore(event.server).putString(id, list.join(','))
+  edStore(server).putString(id, list.join(','))
   const n = list.length
-  edApply(event.server, p, n)
+  edApply(server, p, n)
   if (n <= ED_MAX) {
-    p.tell(Text.gold('Новая еда: ').append(event.item.hoverName).append(Text.green('  +1 к здоровью')).append(Text.gray(`  (всего блюд: ${n})`)))
+    p.tell(Text.gold('Новая еда: ').append(item.hoverName).append(Text.green('  +1 к здоровью')).append(Text.gray(`  (всего блюд: ${n})`)))
     p.heal(1)
-    event.server.runCommandSilent(`execute at ${p.username} run playsound minecraft:entity.player.levelup player ${p.username} ~ ~ ~ 0.5 1.5`)
-    event.server.runCommandSilent(`execute at ${p.username} run particle minecraft:heart ~ ~2 ~ 0.4 0.3 0.4 0 5`)
+    server.runCommandSilent(`execute at ${p.username} run playsound minecraft:entity.player.levelup player ${p.username} ~ ~ ~ 0.5 1.5`)
+    server.runCommandSilent(`execute at ${p.username} run particle minecraft:heart ~ ~2 ~ 0.4 0.3 0.4 0 5`)
   }
-  ;[5, 10, 20, 40].forEach(k => { if (n >= k) event.server.runCommandSilent(`advancement grant ${p.username} only sborka:food_${k}`) })
-})
+  ;[5, 10, 20, 40].forEach(k => { if (n >= k) server.runCommandSilent(`advancement grant ${p.username} only sborka:food_${k}`) })
+}
+ItemEvents.foodEaten(event => { if (event.player) edEat(event.server, event.player, event.item) })
 PlayerEvents.loggedIn(event => { const n = edList(event.server, String(event.player.uuid)).length; if (n) edApply(event.server, event.player, n) })
 PlayerEvents.respawned(event => { const n = edList(event.server, String(event.player.uuid)).length; if (n) edApply(event.server, event.player, n) })
 

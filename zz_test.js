@@ -1,3 +1,23 @@
+const RLx=Java.loadClass('net.minecraft.resources.ResourceLocation')
+const BPx=Java.loadClass('net.minecraft.core.BlockPos')
+const RBT = { 'create:deployer': 'create_deployer' }
+function rbC2(level, pos) {
+  let be = level.getBlockEntity(pos)
+  if (!be) return ''
+  let id = String(level.getBlock(pos).id)
+  if (RBT[id]) return Math.abs(Number(be.getSpeed())) > 0 ? RBT[id] : ''
+  if (id == 'bigreactors:basic_reactorcontroller' || id == 'bigreactors:reinforced_reactorcontroller') {
+    let o = be.getMultiblockController()
+    return o.isPresent() && o.get().isAssembled() && o.get().isMachineActive() ? 'reactor' : ''
+  }
+  return ''
+}
+function rbL2(server, p) {
+  let hit = p.pick(5, 1, false)
+  if (!hit || String(hit.getType()) != 'BLOCK') return
+  let k = rbC2(p.level, hit.getBlockPos())
+  if (k) server.runCommandSilent(`advancement grant ${p.username} only sborka:work_${k}`)
+}
 // временная проверка
 const TZ_ADV=["aeronautics:for_every_action", "aeronautics:head_in_the_clouds", "aeronautics:in_thrust_we_trust", "aeronautics:unidentified_floating_object", "create:andesite_casing", "create:belt", "create:brass", "create:brass_casing", "create:contraption_actors", "create:crushing_wheel", "create:deployer", "create:fan_processing", "create:funnel", "create:mechanical_crafter", "create:mechanical_mixer", "create:mechanical_press", "create:millstone", "create:saw_processing", "create:water_wheel", "create:wrench_goggles", "farmersdelight:main/place_cooking_pot", "immersiveengineering:main/connect_wire", "immersiveengineering:main/mb_cokeoven", "minecraft:adventure/kill_a_mob", "minecraft:adventure/sleep_in_bed", "minecraft:end/kill_dragon", "sborka:boom_100", "sborka:boom_1000", "sborka:boom_20000", "sborka:boom_5000", "sborka:built_1", "sborka:built_20", "sborka:built_5", "sborka:food_10", "sborka:food_20", "sborka:food_40", "sborka:food_5", "sborka:work_create_deployer", "sborka:work_reactor", "simulated:i_declare_thee", "simulated:no_pressure", "simulated:not_gonna_sugarcoat_it", "simulated:steamless_engine", "simulated:thataway", "simulated:unpowered_steering"]
 const TZ_OB=["ae2:1k_crafting_storage[formed=true]", "ae2:controller[state=online]", "ae2:drive", "ae2:pattern_provider", "ae2:wireless_access_point[state=has_channel]", "draconicevolution:basic_crafting_injector", "draconicevolution:crafting_core", "industrialforegoing:fluid_extractor", "industrialforegoing:plant_gatherer", "mekanism:basic_energy_cube", "mekanism:crusher[active=true]", "mekanism:energized_smelter[active=true]", "mekanism:enrichment_chamber[active=true]", "mekanismgenerators:heat_generator[active=true]", "mekanismgenerators:wind_generator", "minecraft:furnace[lit=true]", "mysticalagriculture:inferium_growth_accelerator", "mysticalagriculture:infusion_altar", "waystones:waystone"]
@@ -12,10 +32,10 @@ ServerEvents.tick(event=>{
   const lv=s.getLevel('minecraft:overworld')
   if(t==200){
     let bad=[]
-    TZ_ADV.forEach(a=>{ if(!s.getAdvancements().get(ResourceLocation.parse(a))) bad.push(a) })
+    TZ_ADV.forEach(a=>{ if(!s.getAdvancements().get(RLx.parse(a))) bad.push(a) })
     say('достижения: '+TZ_ADV.length+' нет: '+bad.join(' '))
     bad=[]; TZ_IT.forEach(a=>{ if(!Item.exists(a)) bad.push(a) }); say('предметы: '+TZ_IT.length+' нет: '+bad.join(' '))
-    bad=[]; let rm=s.getRecipeManager(); TZ_REC.forEach(a=>{ if(!rm.byKey(ResourceLocation.parse(a)).isPresent()) bad.push(a) }); say('рецепты: '+TZ_REC.length+' нет: '+bad.join(' '))
+    bad=[]; let rm=s.getRecipeManager(); TZ_REC.forEach(a=>{ if(!rm.byKey(RLx.parse(a)).isPresent()) bad.push(a) }); say('рецепты: '+TZ_REC.length+' нет: '+bad.join(' '))
     s.runCommandSilent('forceload add 0 0')
     s.runCommandSilent('fill 0 250 0 8 256 8 minecraft:air')
     s.runCommandSilent('setblock 6 251 6 create:creative_motor[facing=east]')
@@ -28,11 +48,12 @@ ServerEvents.tick(event=>{
     s.runCommandSilent('setblock 0 251 1 bigreactors:basic_reactorpowertapfe_passive')
   }
   if(t==120||t==40){
-    let P=(x,y,z)=>new BlockPos(x,y,z)
+    let P=(x,y,z)=>new BPx(x,y,z)
     let be=lv.getBlockEntity(P(1,251,2))
     try{ let o=be.getMultiblockController(); say('реактор контроллер: '+o+' собран '+(o.isPresent()?o.get().isAssembled():'-')+' вкл '+(o.isPresent()?o.get().isMachineActive():'-')); if(t==120&&o.isPresent()) o.get().setMachineActive(true) }catch(e){ say('реактор ошибка '+e) }
     let b2=lv.getBlockEntity(P(7,251,6)); try{ say('активатор скорость '+(b2?b2.getSpeed():'нет')) }catch(e){ say('акт ошибка '+e) }
-    try{ say('rbCheck '+rbCheck(lv,P(7,251,6))+' | '+rbCheck(lv,P(1,251,2))) }catch(e){ say('rbCheck ошибка '+e) }
+    try{ if(t==40){ let F=Java.loadClass('net.neoforged.neoforge.common.util.FakePlayerFactory'), G=Java.loadClass('com.mojang.authlib.GameProfile'), U=Java.loadClass('java.util.UUID'); let fp=F.get(lv,new G(U.fromString('11111111-2222-3333-4444-555555555555'),'tz_bot')); fp.setPos(1.5,250.4,5.2); fp.setYRot(180); fp.setXRot(5); let h=fp.pick(5,1,false); say('взгляд '+h.getType()+' '+h.getBlockPos()+' -> '+rbC2(lv,h.getBlockPos())) } }catch(e){ say('взгляд ошибка '+e) }
+    try{ say('rbCheck '+rbC2(lv,P(7,251,6))+' | '+rbC2(lv,P(1,251,2))) }catch(e){ say('rbCheck ошибка '+e) }
   }
   if(t==1){ s.runCommandSilent('fill 0 250 0 8 256 8 minecraft:air'); s.runCommandSilent('forceload remove 0 0'); say('конец') }
 })

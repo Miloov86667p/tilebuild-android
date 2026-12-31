@@ -1,0 +1,3657 @@
+{
+	id: "2777F55810E39743"
+	group: "2D88952EDEA2933C"
+	order_index: 3
+	filename: "203_p174672"
+	default_quest_shape: "rsquare"
+	default_quest_size: 1.0d
+	default_hide_dependency_lines: false
+	default_min_width: 300
+	icon: {
+		id: "kubejs:bp_house"
+	}
+	progression_mode: "flexible"
+	autofocus_id: "6F8ADE3931B5B8AD"
+	quests: [
+		{
+			id: "4DC4D45EAC761BDF"
+			x: -5.148d
+			y: 1.243d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_house"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "23870DADB6324813"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "73839A2DF307AA3D"
+					type: "xp_levels"
+					xp_levels: 1
+				}
+			]
+		}
+		{
+			id: "6D896EB84DF03B3D"
+			x: -1.335d
+			y: 1.243d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_house"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "455853AD99BEF4A6"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "21A27B8881BA6775"
+					type: "xp_levels"
+					xp_levels: 2
+				}
+			]
+		}
+		{
+			id: "0317136918783B28"
+			x: 2.479d
+			y: 1.243d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_house"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "1977A7CD9CE074AB"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "5B4CB71EF56E473D"
+					type: "xp_levels"
+					xp_levels: 4
+				}
+			]
+		}
+		{
+			id: "1F9FD47FAB685361"
+			x: -5.148d
+			y: 4.587d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_house"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "5D87AD631B159870"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "1716B20E68072CCA"
+					type: "xp_levels"
+					xp_levels: 4
+				}
+			]
+		}
+		{
+			id: "39F06522A3ED6D5F"
+			x: -1.335d
+			y: 4.587d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_house"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "13B3EA4DB03B5205"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "51E8F5C2C0C732D7"
+					type: "xp_levels"
+					xp_levels: 7
+				}
+			]
+		}
+		{
+			id: "4167752C84F36FBA"
+			x: 2.479d
+			y: 4.587d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_house"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "71BAADEB19039210"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "5780BAA8FD1DD89D"
+					type: "xp_levels"
+					xp_levels: 7
+				}
+			]
+		}
+		{
+			id: "31FE68BB9336EE9E"
+			x: -5.148d
+			y: 7.931d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_house"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "45360D80DACDE5FA"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "75B082CFF0CC03E7"
+					type: "xp_levels"
+					xp_levels: 7
+				}
+			]
+		}
+		{
+			id: "2F64DE4BA4DE9C9E"
+			x: -1.335d
+			y: 7.931d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_house"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "03A7F0DFB4258BB2"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "1D912F0B135AE827"
+					type: "xp_levels"
+					xp_levels: 7
+				}
+			]
+		}
+		{
+			id: "7B46D4B2999AE1F8"
+			x: 2.479d
+			y: 7.931d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_house"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "3B5CABA09596119D"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "53713DE9B18E806C"
+					type: "xp_levels"
+					xp_levels: 12
+				}
+			]
+		}
+		{
+			id: "45C604AC2B8E4A4F"
+			x: -5.148d
+			y: 11.275d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_house"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "5123EB4FEB4359C4"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "45AF60B84949B4CF"
+					type: "xp_levels"
+					xp_levels: 12
+				}
+			]
+		}
+		{
+			id: "394F4932447D2A69"
+			x: -1.335d
+			y: 11.275d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_house"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "7BF26B4A3A83B574"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "37DA581F5FB12873"
+					type: "xp_levels"
+					xp_levels: 12
+				}
+			]
+		}
+		{
+			id: "095243CF023D0748"
+			x: -5.148d
+			y: 15.609d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_box"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "55D252C540B96347"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "7FCE52E7734101EC"
+					type: "xp_levels"
+					xp_levels: 1
+				}
+			]
+		}
+		{
+			id: "5F800AEB54DE08EC"
+			x: -1.335d
+			y: 15.609d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_box"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "09BA4F8FEEFD7030"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "234F048D2EC50C3F"
+					type: "xp_levels"
+					xp_levels: 1
+				}
+			]
+		}
+		{
+			id: "6D3D5036F73B00B3"
+			x: 2.479d
+			y: 15.609d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_box"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "6D8391BBEC3DBC9F"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "1D03B5BEF7A12D1A"
+					type: "xp_levels"
+					xp_levels: 1
+				}
+			]
+		}
+		{
+			id: "3F85DC3ED2C75DC2"
+			x: -5.148d
+			y: 18.953d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_box"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "6B7B5CBC74C4B1E2"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "35247D67756FDE17"
+					type: "xp_levels"
+					xp_levels: 2
+				}
+			]
+		}
+		{
+			id: "73341FAECF45415E"
+			x: -1.335d
+			y: 18.953d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_box"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "11F6D6736EEAF7A6"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "1D1843A10D5B84C8"
+					type: "xp_levels"
+					xp_levels: 2
+				}
+			]
+		}
+		{
+			id: "37DC8D8E02221524"
+			x: 2.479d
+			y: 18.953d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_box"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "051F33B45EEA1F6F"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "03A1AEFC620DA7E6"
+					type: "xp_levels"
+					xp_levels: 2
+				}
+			]
+		}
+		{
+			id: "0B62FAB1D4692387"
+			x: -5.148d
+			y: 22.297d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_box"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "6D3C06AA48169887"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "3DD75FA89092C8F8"
+					type: "xp_levels"
+					xp_levels: 4
+				}
+			]
+		}
+		{
+			id: "4F2D506E03A5A12D"
+			x: -1.335d
+			y: 22.297d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_box"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "256211EC6E9DC6E8"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "6F2B2E72C1577632"
+					type: "xp_levels"
+					xp_levels: 4
+				}
+			]
+		}
+		{
+			id: "5381E2737B8FB2AD"
+			x: 2.479d
+			y: 22.297d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_box"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "413BE447909296D3"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "1F8DD62BCA4AF0AD"
+					type: "xp_levels"
+					xp_levels: 4
+				}
+			]
+		}
+		{
+			id: "1580B853BAC94BDE"
+			x: -5.148d
+			y: 25.641d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_box"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "69ADB57BD0533D89"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "29CBCECA3F29AA67"
+					type: "xp_levels"
+					xp_levels: 4
+				}
+			]
+		}
+		{
+			id: "2719D808944716F1"
+			x: -1.335d
+			y: 25.641d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_box"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "05649DB1EF22E9A8"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "4BB20B77FF27E13A"
+					type: "xp_levels"
+					xp_levels: 4
+				}
+			]
+		}
+		{
+			id: "1DB8E0759674D1DB"
+			x: 2.479d
+			y: 25.641d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_box"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "17D8E8A2922AE5AB"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "19EE05F2A740998C"
+					type: "xp_levels"
+					xp_levels: 4
+				}
+			]
+		}
+		{
+			id: "3D3334CB3B406253"
+			x: -5.148d
+			y: 28.985d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_box"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "33E6FAAEECD880A5"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "1772C7DC545FB765"
+					type: "xp_levels"
+					xp_levels: 4
+				}
+			]
+		}
+		{
+			id: "0F73C5DA3080F30A"
+			x: -1.335d
+			y: 28.985d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_box"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "4D354E637DC09D1D"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "2547B2A5FC583D71"
+					type: "xp_levels"
+					xp_levels: 4
+				}
+			]
+		}
+		{
+			id: "0DAAB96845E0A6A8"
+			x: 2.479d
+			y: 28.985d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_box"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "0DD740B8469B69F2"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "5BD643A02308E1F4"
+					type: "xp_levels"
+					xp_levels: 4
+				}
+			]
+		}
+		{
+			id: "7966E0FF5B5F4AA5"
+			x: -5.148d
+			y: 33.319d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_gear"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "3B46185042ACD04F"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "3336A96C501D84C2"
+					type: "xp_levels"
+					xp_levels: 1
+				}
+			]
+		}
+		{
+			id: "73A03EE84C0C7CAF"
+			x: -1.335d
+			y: 33.319d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_gear"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "1D3FC3BA125D6B76"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "01A7D8B0B4BB14AD"
+					type: "xp_levels"
+					xp_levels: 1
+				}
+			]
+		}
+		{
+			id: "09A9CBF1C791CEE1"
+			x: 2.479d
+			y: 33.319d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_gear"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "19D1E75E179A069E"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "21C33B6747DBA9C6"
+					type: "xp_levels"
+					xp_levels: 1
+				}
+			]
+		}
+		{
+			id: "79A2F726E1B89F65"
+			x: -5.148d
+			y: 36.663d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_gear"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "319709236E62E93B"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "3362CD8CE5F37D1F"
+					type: "xp_levels"
+					xp_levels: 1
+				}
+			]
+		}
+		{
+			id: "1742B8D97CB30C4D"
+			x: -1.335d
+			y: 36.663d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_gear"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "712B0152980CF939"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "5DD16CF6053CACE0"
+					type: "xp_levels"
+					xp_levels: 1
+				}
+			]
+		}
+		{
+			id: "6DF502B92CC89693"
+			x: 2.479d
+			y: 36.663d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_gear"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "6B79B789873CD68D"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "7F54D0D15D4BE6F7"
+					type: "xp_levels"
+					xp_levels: 1
+				}
+			]
+		}
+		{
+			id: "6D2F6FB894D4288D"
+			x: -5.148d
+			y: 40.007d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_gear"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "21288F77928CA042"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "5B1F779F9A0F37CF"
+					type: "xp_levels"
+					xp_levels: 1
+				}
+			]
+		}
+		{
+			id: "2F08E57689965BF9"
+			x: -1.335d
+			y: 40.007d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_gear"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "5D2A3AFB1597983B"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "6D949273B34148A3"
+					type: "xp_levels"
+					xp_levels: 1
+				}
+			]
+		}
+		{
+			id: "4B3F039D75CEB0CC"
+			x: 2.479d
+			y: 40.007d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_gear"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "1FC215CC6AE1712F"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "5F02EDE75AAF359F"
+					type: "xp_levels"
+					xp_levels: 1
+				}
+			]
+		}
+		{
+			id: "0B8417EA16BA4B30"
+			x: -5.148d
+			y: 43.351d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_gear"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "79854B5928A632E0"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "238D8829C470FCB0"
+					type: "xp_levels"
+					xp_levels: 2
+				}
+			]
+		}
+		{
+			id: "5B1D98D85FE39295"
+			x: -1.335d
+			y: 43.351d
+			shape: "rsquare"
+			size: 0.77d
+			icon: {
+				id: "kubejs:bp_gear"
+			}
+			tags: [
+				"small"
+			]
+			optional: true
+			tasks: [
+				{
+					id: "3FC1ACA5FBF81C8C"
+					type: "checkmark"
+				}
+			]
+			rewards: [
+				{
+					id: "1D3626C661E0E51C"
+					type: "xp_levels"
+					xp_levels: 2
+				}
+			]
+		}
+	]
+	quest_links: [ ]
+	images: [
+		{
+			id: "47A348D7DFF75090"
+			x: 0.0d
+			y: 0.275d
+			width: 6.864d
+			height: 0.55d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "11EFEE4DC9E04CF7"
+			x: -3.813d
+			y: 2.365d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 6279306
+			alpha: 255
+		}
+		{
+			id: "7F1048EDAEDFDE93"
+			x: -3.813d
+			y: 1.815d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/fxy8u.png"
+			order: 1
+			click_action: "open_quest:4DC4D45EAC761BDF"
+		}
+		{
+			id: "1B1441A74E859A35"
+			x: -3.813d
+			y: 3.047d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "7333064BDFA6B318"
+			x: -3.813d
+			y: 3.443d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "732E7C0205F7E55E"
+			x: -3.813d
+			y: 3.72d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/chain-conveyor-utility-pole"
+		}
+		{
+			id: "5F9F0823008A6812"
+			x: 0.0d
+			y: 2.365d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 15255626
+			alpha: 255
+		}
+		{
+			id: "455C2C9E3D6E89F9"
+			x: 0.0d
+			y: 1.815d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/6tndj.png"
+			order: 1
+			click_action: "open_quest:6D896EB84DF03B3D"
+		}
+		{
+			id: "4185CEC34F647CF1"
+			x: 0.0d
+			y: 3.047d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "5184B728E6B44112"
+			x: 0.0d
+			y: 3.443d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "4F7663F89D1F88B4"
+			x: 0.0d
+			y: 3.72d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/early-starter-workshop"
+		}
+		{
+			id: "39FCCAE9C4DBCDFD"
+			x: 3.813d
+			y: 2.365d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 15768138
+			alpha: 255
+		}
+		{
+			id: "5D1E4631530F919D"
+			x: 3.813d
+			y: 1.815d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/bqbhr.png"
+			order: 1
+			click_action: "open_quest:0317136918783B28"
+		}
+		{
+			id: "7B769DEC5F3F2131"
+			x: 3.813d
+			y: 3.047d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "0944BC38CEFC19D2"
+			x: 3.813d
+			y: 3.443d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "1DB61E442EAB0344"
+			x: 3.813d
+			y: 3.72d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/medieval-starter-house-no-brass"
+		}
+		{
+			id: "7783232F155F20C6"
+			x: -3.813d
+			y: 5.709d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 15768138
+			alpha: 255
+		}
+		{
+			id: "75B7B95588056EFD"
+			x: -3.813d
+			y: 5.159d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/4mgty.png"
+			order: 1
+			click_action: "open_quest:1F9FD47FAB685361"
+		}
+		{
+			id: "61E970F9BDFA0C7F"
+			x: -3.813d
+			y: 6.391d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "25CA3CDEA41B57FE"
+			x: -3.813d
+			y: 6.787d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "616425C87B12E760"
+			x: -3.813d
+			y: 7.064d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/starter-house-no-brass"
+		}
+		{
+			id: "25FEC8950A6207E3"
+			x: 0.0d
+			y: 5.709d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 15753562
+			alpha: 255
+		}
+		{
+			id: "173F468F6D36B031"
+			x: 0.0d
+			y: 5.159d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/eqy3t.png"
+			order: 1
+			click_action: "open_quest:39F06522A3ED6D5F"
+		}
+		{
+			id: "5184718B36D4C606"
+			x: 0.0d
+			y: 6.391d
+			width: 3.505d
+			height: 0.484d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "2FB967189C8817C1"
+			x: 0.0d
+			y: 6.787d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "559D1F07BEC65249"
+			x: 0.0d
+			y: 7.064d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/workshop-with-all-you-need"
+		}
+		{
+			id: "6DB4351A6C741FB8"
+			x: 3.813d
+			y: 5.709d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 15753562
+			alpha: 255
+		}
+		{
+			id: "03D5C4C74B4A6DC2"
+			x: 3.813d
+			y: 5.159d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/u6ngy.png"
+			order: 1
+			click_action: "open_quest:4167752C84F36FBA"
+		}
+		{
+			id: "0B927F87F5A5B102"
+			x: 3.813d
+			y: 6.391d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "59A5BC6906B6E486"
+			x: 3.813d
+			y: 6.787d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "1B6EE0753563B670"
+			x: 3.813d
+			y: 7.064d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/advanced-house"
+		}
+		{
+			id: "734952E43EBDC6AE"
+			x: -3.813d
+			y: 9.053d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 15753562
+			alpha: 255
+		}
+		{
+			id: "3F17FAD205CE9816"
+			x: -3.813d
+			y: 8.503d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/95zt6.png"
+			order: 1
+			click_action: "open_quest:31FE68BB9336EE9E"
+		}
+		{
+			id: "619CD6D11660C7B8"
+			x: -3.813d
+			y: 9.735d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "538E985E4C670850"
+			x: -3.813d
+			y: 10.131d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "5911EFD77D192C93"
+			x: -3.813d
+			y: 10.408d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/ultimate-create-mod-starter-house-create-6-0"
+		}
+		{
+			id: "0B6CF865F1239393"
+			x: 0.0d
+			y: 9.053d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 15753562
+			alpha: 255
+		}
+		{
+			id: "1F4D781910C7FB6A"
+			x: 0.0d
+			y: 8.503d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/fbygx.png"
+			order: 1
+			click_action: "open_quest:2F64DE4BA4DE9C9E"
+		}
+		{
+			id: "15C8E95917002745"
+			x: 0.0d
+			y: 9.735d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "3BAF5286FF8E479A"
+			x: 0.0d
+			y: 10.131d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "3F6660A021839EC2"
+			x: 0.0d
+			y: 10.408d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/large-workshop-with-every-proces"
+		}
+		{
+			id: "67D3CEB18D6BBE60"
+			x: 3.813d
+			y: 9.053d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 11562229
+			alpha: 255
+		}
+		{
+			id: "2BDE8EF22303CB88"
+			x: 3.813d
+			y: 8.503d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/crmxa.png"
+			order: 1
+			click_action: "open_quest:7B46D4B2999AE1F8"
+		}
+		{
+			id: "0734ED6E7A30B46C"
+			x: 3.813d
+			y: 9.735d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "3199D5570B40F6B7"
+			x: 3.813d
+			y: 10.131d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "23FF15A9B740950D"
+			x: 3.813d
+			y: 10.408d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/11-create-post-production-challenges-to-test-your-skills"
+		}
+		{
+			id: "43313D9361D8F5E8"
+			x: -3.813d
+			y: 12.397d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 11562229
+			alpha: 255
+		}
+		{
+			id: "779DAF7FDEBB23F2"
+			x: -3.813d
+			y: 11.847d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/e3jaf.png"
+			order: 1
+			click_action: "open_quest:45C604AC2B8E4A4F"
+		}
+		{
+			id: "6DAB41FE31C66E86"
+			x: -3.813d
+			y: 13.079d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "117A9384F3C32932"
+			x: -3.813d
+			y: 13.475d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "33E34D9904E080C6"
+			x: -3.813d
+			y: 13.752d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/secret-base"
+		}
+		{
+			id: "5D5AEB08FFF3D012"
+			x: 0.0d
+			y: 12.397d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 11562229
+			alpha: 255
+		}
+		{
+			id: "09DCE25FB106FB7F"
+			x: 0.0d
+			y: 11.847d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/6r3vv.png"
+			order: 1
+			click_action: "open_quest:394F4932447D2A69"
+		}
+		{
+			id: "3BE3BD8909EF975D"
+			x: 0.0d
+			y: 13.079d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "1B25EB249DC2944C"
+			x: 0.0d
+			y: 13.475d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "513BADCD3F21D9BC"
+			x: 0.0d
+			y: 13.752d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/factory-building"
+		}
+		{
+			id: "19BE340F412C0094"
+			x: 0.0d
+			y: 14.641d
+			width: 6.864d
+			height: 0.55d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "4DEAE9D4C3BCD2F2"
+			x: -3.813d
+			y: 16.731d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 6279306
+			alpha: 255
+		}
+		{
+			id: "01325309350FB43A"
+			x: -3.813d
+			y: 16.181d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/225a6.png"
+			order: 1
+			click_action: "open_quest:095243CF023D0748"
+		}
+		{
+			id: "438A79150ED2D580"
+			x: -3.813d
+			y: 17.413d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "27E851D113973FBB"
+			x: -3.813d
+			y: 17.809d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "63ACB9897596ECC3"
+			x: -3.813d
+			y: 18.086d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/cart-contraption-packager"
+		}
+		{
+			id: "199F05B5A8FF0959"
+			x: 0.0d
+			y: 16.731d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 6279306
+			alpha: 255
+		}
+		{
+			id: "01F5B32F629341BF"
+			x: 0.0d
+			y: 16.181d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/m2bhc.png"
+			order: 1
+			click_action: "open_quest:5F800AEB54DE08EC"
+		}
+		{
+			id: "43C436DE9125A9C8"
+			x: 0.0d
+			y: 17.413d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "3B4F995D83769041"
+			x: 0.0d
+			y: 17.809d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "09C6774EA4431226"
+			x: 0.0d
+			y: 18.086d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/easy-storage-system"
+		}
+		{
+			id: "3B145DDFFA960ECC"
+			x: 3.813d
+			y: 16.731d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 6279306
+			alpha: 255
+		}
+		{
+			id: "4D755CC47BAD21DC"
+			x: 3.813d
+			y: 16.181d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/v9jc5.png"
+			order: 1
+			click_action: "open_quest:6D3D5036F73B00B3"
+		}
+		{
+			id: "0DCA7C8EEE826DF5"
+			x: 3.813d
+			y: 17.413d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "370073F2E7D16018"
+			x: 3.813d
+			y: 17.809d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "7DD3D29F6D4DB45D"
+			x: 3.813d
+			y: 18.086d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/floor-gate"
+		}
+		{
+			id: "1329DFBEDE18CE4B"
+			x: -3.813d
+			y: 20.075d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 15255626
+			alpha: 255
+		}
+		{
+			id: "79D914BE0A905C2F"
+			x: -3.813d
+			y: 19.525d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/v3w77.png"
+			order: 1
+			click_action: "open_quest:3F85DC3ED2C75DC2"
+		}
+		{
+			id: "4B52BF0D532E3049"
+			x: -3.813d
+			y: 20.757d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "5B7148BAD22AA72E"
+			x: -3.813d
+			y: 21.153d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "49222685D0807221"
+			x: -3.813d
+			y: 21.43d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/docking-connector-storage-system"
+		}
+		{
+			id: "7D54D63D517B33D2"
+			x: 0.0d
+			y: 20.075d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 15255626
+			alpha: 255
+		}
+		{
+			id: "37B42302165F489E"
+			x: 0.0d
+			y: 19.525d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/mwpvy.png"
+			order: 1
+			click_action: "open_quest:73341FAECF45415E"
+		}
+		{
+			id: "49048DEC6FFE8972"
+			x: 0.0d
+			y: 20.757d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "1D663A8C0A0311D4"
+			x: 0.0d
+			y: 21.153d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "29F3F7262DEE0F41"
+			x: 0.0d
+			y: 21.43d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/realistic-garage-door"
+		}
+		{
+			id: "59E9A97518540CFC"
+			x: 3.813d
+			y: 20.075d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 15255626
+			alpha: 255
+		}
+		{
+			id: "5791CD70B878A1D0"
+			x: 3.813d
+			y: 19.525d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/43gd5.png"
+			order: 1
+			click_action: "open_quest:37DC8D8E02221524"
+		}
+		{
+			id: "615123FB76BEEDA0"
+			x: 3.813d
+			y: 20.757d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "6765CA3A9A9086DA"
+			x: 3.813d
+			y: 21.153d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "259148481CE282BC"
+			x: 3.813d
+			y: 21.43d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/evolving-create-storage-batsy"
+		}
+		{
+			id: "39E5AA8ED555CB97"
+			x: -3.813d
+			y: 23.419d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 15768138
+			alpha: 255
+		}
+		{
+			id: "1758A06A9537CCCE"
+			x: -3.813d
+			y: 22.869d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/nered.png"
+			order: 1
+			click_action: "open_quest:0B62FAB1D4692387"
+		}
+		{
+			id: "1BA0A5C2988D7A6E"
+			x: -3.813d
+			y: 24.101d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "1520809F49FD9F14"
+			x: -3.813d
+			y: 24.497d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "2B05C79BCE1A9824"
+			x: -3.813d
+			y: 24.774d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/survival-friendly-horizontal-iris-door"
+		}
+		{
+			id: "7F74E29A46D0CE38"
+			x: 0.0d
+			y: 23.419d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 15768138
+			alpha: 255
+		}
+		{
+			id: "5BE5324831ACBF26"
+			x: 0.0d
+			y: 22.869d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/yf4k7.png"
+			order: 1
+			click_action: "open_quest:4F2D506E03A5A12D"
+		}
+		{
+			id: "27B3F815B03A4E10"
+			x: 0.0d
+			y: 24.101d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "4FE83E68D26D8473"
+			x: 0.0d
+			y: 24.497d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "7DA969A98F13E41C"
+			x: 0.0d
+			y: 24.774d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/create-6-0-storage-system"
+		}
+		{
+			id: "39A627B37367BB7F"
+			x: 3.813d
+			y: 23.419d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 15768138
+			alpha: 255
+		}
+		{
+			id: "03D5E6F09CD0D045"
+			x: 3.813d
+			y: 22.869d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/gfpgt.png"
+			order: 1
+			click_action: "open_quest:5381E2737B8FB2AD"
+		}
+		{
+			id: "21C47C9F1837AF2F"
+			x: 3.813d
+			y: 24.101d
+			width: 3.505d
+			height: 0.484d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "271C32FC62AB66CF"
+			x: 3.813d
+			y: 24.497d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "51FAC1BE5811E938"
+			x: 3.813d
+			y: 24.774d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/gopppys-24x24-iris-door"
+		}
+		{
+			id: "278FD0B66C3EC831"
+			x: -3.813d
+			y: 26.763d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 15768138
+			alpha: 255
+		}
+		{
+			id: "4D112C6C66BB565A"
+			x: -3.813d
+			y: 26.213d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/fujeh.png"
+			order: 1
+			click_action: "open_quest:1580B853BAC94BDE"
+		}
+		{
+			id: "553793D16009D3A9"
+			x: -3.813d
+			y: 27.445d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "07B510377414C834"
+			x: -3.813d
+			y: 27.841d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "3BE69E29275E9E8C"
+			x: -3.813d
+			y: 28.118d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/9x11x11-tileable-storage-system"
+		}
+		{
+			id: "0BD8688526DF1EED"
+			x: 0.0d
+			y: 26.763d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 15768138
+			alpha: 255
+		}
+		{
+			id: "159877B219A7878A"
+			x: 0.0d
+			y: 26.213d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/r235m.png"
+			order: 1
+			click_action: "open_quest:2719D808944716F1"
+		}
+		{
+			id: "133F173968E0F6E4"
+			x: 0.0d
+			y: 27.445d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "29D9DA2F3F369A8A"
+			x: 0.0d
+			y: 27.841d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "5539692318AEC010"
+			x: 0.0d
+			y: 28.118d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/1m-storage-system"
+		}
+		{
+			id: "4D4013FA8CAA6BC3"
+			x: 3.813d
+			y: 26.763d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 15768138
+			alpha: 255
+		}
+		{
+			id: "1DC921B2C919AE61"
+			x: 3.813d
+			y: 26.213d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/3fkn2.png"
+			order: 1
+			click_action: "open_quest:1DB8E0759674D1DB"
+		}
+		{
+			id: "3FBF2104A297E3F4"
+			x: 3.813d
+			y: 27.445d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "15B08A1ABD8E67E1"
+			x: 3.813d
+			y: 27.841d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "2DA260BC94235306"
+			x: 3.813d
+			y: 28.118d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/automatic_door"
+		}
+		{
+			id: "0BCD08D7267B9813"
+			x: -3.813d
+			y: 30.107d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 15768138
+			alpha: 255
+		}
+		{
+			id: "038E2A892C4E330F"
+			x: -3.813d
+			y: 29.557d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/fu3nt.png"
+			order: 1
+			click_action: "open_quest:3D3334CB3B406253"
+		}
+		{
+			id: "4B1A4688CEC7E545"
+			x: -3.813d
+			y: 30.789d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "3792BBC244B9C987"
+			x: -3.813d
+			y: 31.185d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "73EA458843A993EC"
+			x: -3.813d
+			y: 31.462d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/automated-vault-door-v1"
+		}
+		{
+			id: "4D2177BE1E20EC85"
+			x: 0.0d
+			y: 30.107d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 15768138
+			alpha: 255
+		}
+		{
+			id: "31B029537F78D83B"
+			x: 0.0d
+			y: 29.557d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/uy2n6.png"
+			order: 1
+			click_action: "open_quest:0F73C5DA3080F30A"
+		}
+		{
+			id: "318CD2E8F3DC2E10"
+			x: 0.0d
+			y: 30.789d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "3FF3A9207EC1211C"
+			x: 0.0d
+			y: 31.185d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "4920F81E48284663"
+			x: 0.0d
+			y: 31.462d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/storage-warhouse-with-train-station"
+		}
+		{
+			id: "2955ADF1D4D8F07E"
+			x: 3.813d
+			y: 30.107d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 15768138
+			alpha: 255
+		}
+		{
+			id: "5186B8A2FD1B750A"
+			x: 3.813d
+			y: 29.557d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/ayq8t.png"
+			order: 1
+			click_action: "open_quest:0DAAB96845E0A6A8"
+		}
+		{
+			id: "7B36ED841ECA3316"
+			x: 3.813d
+			y: 30.789d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "0BD2D5613864EEB3"
+			x: 3.813d
+			y: 31.185d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "4D9286190F9E0FBA"
+			x: 3.813d
+			y: 31.462d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/compact-infinitly-expandable-storage-system"
+		}
+		{
+			id: "171ED8B1B561B90D"
+			x: 0.0d
+			y: 32.351d
+			width: 6.864d
+			height: 0.55d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "33CC2131A443CC6A"
+			x: -3.813d
+			y: 34.441d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 6279306
+			alpha: 255
+		}
+		{
+			id: "6D92A6D4E082849E"
+			x: -3.813d
+			y: 33.891d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/ege4w.png"
+			order: 1
+			click_action: "open_quest:7966E0FF5B5F4AA5"
+		}
+		{
+			id: "0B0BAD5029967301"
+			x: -3.813d
+			y: 35.123d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "4F617270D7548454"
+			x: -3.813d
+			y: 35.519d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "0B787A9CF7763F06"
+			x: -3.813d
+			y: 35.796d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/engine-assembly-factory"
+		}
+		{
+			id: "39B3A129B1D9BF02"
+			x: 0.0d
+			y: 34.441d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 6279306
+			alpha: 255
+		}
+		{
+			id: "0B85B0EDB8720A7E"
+			x: 0.0d
+			y: 33.891d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/cqshb.png"
+			order: 1
+			click_action: "open_quest:73A03EE84C0C7CAF"
+		}
+		{
+			id: "2B8C753D30A5EE22"
+			x: 0.0d
+			y: 35.123d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "1FFDFF39BC02D1F3"
+			x: 0.0d
+			y: 35.519d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "5BDA09F37A514D07"
+			x: 0.0d
+			y: 35.796d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/create-6-casing-crafting-module"
+		}
+		{
+			id: "0F9BB368ED9C146D"
+			x: 3.813d
+			y: 34.441d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 6279306
+			alpha: 255
+		}
+		{
+			id: "7B641AC0431BA078"
+			x: 3.813d
+			y: 33.891d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/cfhfs.png"
+			order: 1
+			click_action: "open_quest:09A9CBF1C791CEE1"
+		}
+		{
+			id: "79E2CB2617BAE77D"
+			x: 3.813d
+			y: 35.123d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "59ABA2A73B74F5E5"
+			x: 3.813d
+			y: 35.519d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "2325A42573580F67"
+			x: 3.813d
+			y: 35.796d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/single-input-variable-rotation-controller"
+		}
+		{
+			id: "5103D28DD89CD27A"
+			x: -3.813d
+			y: 37.785d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 6279306
+			alpha: 255
+		}
+		{
+			id: "2FE8C26E3F04DB45"
+			x: -3.813d
+			y: 37.235d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/9meuk.png"
+			order: 1
+			click_action: "open_quest:79A2F726E1B89F65"
+		}
+		{
+			id: "3B34F348F04C0CD4"
+			x: -3.813d
+			y: 38.467d
+			width: 3.505d
+			height: 0.484d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "43EE0FE2F87B9782"
+			x: -3.813d
+			y: 38.863d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "77144116EBC28396"
+			x: -3.813d
+			y: 39.14d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/create-6-precision-mechanism-module"
+		}
+		{
+			id: "6915D548DCC2C142"
+			x: 0.0d
+			y: 37.785d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 6279306
+			alpha: 255
+		}
+		{
+			id: "47B08B7DCFDE611A"
+			x: 0.0d
+			y: 37.235d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/dgpsn.png"
+			order: 1
+			click_action: "open_quest:1742B8D97CB30C4D"
+		}
+		{
+			id: "7711122E61934BD3"
+			x: 0.0d
+			y: 38.467d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "23DF79474CF636BA"
+			x: 0.0d
+			y: 38.863d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "096AC3D6EBE02984"
+			x: 0.0d
+			y: 39.14d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/create-6-blasting-washing-haunting-and-smoking-module"
+		}
+		{
+			id: "0D2D872972492AFF"
+			x: 3.813d
+			y: 37.785d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 6279306
+			alpha: 255
+		}
+		{
+			id: "37E26073DD20D2DD"
+			x: 3.813d
+			y: 37.235d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/q37xw.png"
+			order: 1
+			click_action: "open_quest:6DF502B92CC89693"
+		}
+		{
+			id: "0D2BD2956DF78436"
+			x: 3.813d
+			y: 38.467d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "6781E92AEF0DFD69"
+			x: 3.813d
+			y: 38.863d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "5FDA9FD933C66D35"
+			x: 3.813d
+			y: 39.14d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/create-6-crafting-module"
+		}
+		{
+			id: "61351028ABC2B037"
+			x: -3.813d
+			y: 41.129d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 6279306
+			alpha: 255
+		}
+		{
+			id: "5F201C8FCE45B150"
+			x: -3.813d
+			y: 40.579d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/qfdfp.png"
+			order: 1
+			click_action: "open_quest:6D2F6FB894D4288D"
+		}
+		{
+			id: "319C457E2381E207"
+			x: -3.813d
+			y: 41.811d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "3920C4733A9914DE"
+			x: -3.813d
+			y: 42.207d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "6713F234CE4170C3"
+			x: -3.813d
+			y: 42.484d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/create-6-mixing-module"
+		}
+		{
+			id: "7DBF5095F0AB3BA5"
+			x: 0.0d
+			y: 41.129d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 6279306
+			alpha: 255
+		}
+		{
+			id: "2D22686C0CF5DC62"
+			x: 0.0d
+			y: 40.579d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/tk6bv.png"
+			order: 1
+			click_action: "open_quest:2F08E57689965BF9"
+		}
+		{
+			id: "3741E459AAB493A7"
+			x: 0.0d
+			y: 41.811d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "6559BA1B7AD0BC86"
+			x: 0.0d
+			y: 42.207d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "67A0A4555566DA8A"
+			x: 0.0d
+			y: 42.484d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/mr-beardstone-power-meter-in-the-wall"
+		}
+		{
+			id: "535627B84CBDA4A6"
+			x: 3.813d
+			y: 41.129d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 6279306
+			alpha: 255
+		}
+		{
+			id: "5365DCBB871E84D9"
+			x: 3.813d
+			y: 40.579d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/s93cb.png"
+			order: 1
+			click_action: "open_quest:4B3F039D75CEB0CC"
+		}
+		{
+			id: "37065DF6CB9B3A86"
+			x: 3.813d
+			y: 41.811d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "13282B8BFC52B171"
+			x: 3.813d
+			y: 42.207d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "79F6015D18DE2546"
+			x: 3.813d
+			y: 42.484d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/min-max-limiter"
+		}
+		{
+			id: "33FA22937C96D9B4"
+			x: -3.813d
+			y: 44.473d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 15255626
+			alpha: 255
+		}
+		{
+			id: "5DA587B9C8983D21"
+			x: -3.813d
+			y: 43.923d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/qhcru.png"
+			order: 1
+			click_action: "open_quest:0B8417EA16BA4B30"
+		}
+		{
+			id: "658035E5E8F59F28"
+			x: -3.813d
+			y: 45.155d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "6757D8FD7EB3FB8F"
+			x: -3.813d
+			y: 45.551d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "2D980A6BCCFA89C4"
+			x: -3.813d
+			y: 45.828d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/trainyard-crane-stock-create-6-0"
+		}
+		{
+			id: "250628113BFD34C7"
+			x: 0.0d
+			y: 44.473d
+			width: 3.659d
+			height: 3.212d
+			rotation: 0.0d
+			image: "sborka:textures/gui/c54.png"
+			order: 0
+			color: 15255626
+			alpha: 255
+		}
+		{
+			id: "05AF5DCFCB4E74CA"
+			x: 0.0d
+			y: 43.923d
+			width: 3.505d
+			height: 1.963d
+			rotation: 0.0d
+			image: "sborka:textures/quests/bp/3dryq.png"
+			order: 1
+			click_action: "open_quest:5B1D98D85FE39295"
+		}
+		{
+			id: "61B608FB7A590EAD"
+			x: 0.0d
+			y: 45.155d
+			width: 3.505d
+			height: 0.29d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "15E62347EA350FBC"
+			x: 0.0d
+			y: 45.551d
+			width: 3.417d
+			height: 0.202d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "5D613CAA7DB93DAA"
+			x: 0.0d
+			y: 45.828d
+			width: 3.109d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/bar.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 6
+			text_h_align: "middle"
+			text_v_align: "middle"
+			click_action: "open_uri:https://createmod.com/schematics/medium-sized-steam-train-only-locomotive-and-coal-car"
+		}
+		{
+			id: "7B6DCBAA91EA14E3"
+			x: 0.0d
+			y: -1.364d
+			width: 9.152d
+			height: 0.836d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "7146231A271FCE12"
+			x: 0.0d
+			y: -0.704d
+			width: 10.754d
+			height: 0.273d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: 6
+			text_on_image: true
+			text_shadow: true
+			text_inset: 0
+			text_h_align: "middle"
+			text_v_align: "middle"
+		}
+		{
+			id: "6F8ADE3931B5B8AD"
+			x: -2.0d
+			y: 2.666d
+			width: 0.05d
+			height: 0.05d
+			rotation: 0.0d
+			image: "sborka:textures/gui/none.png"
+			order: -5
+		}
+	]
+}

@@ -142,15 +142,7 @@ ServerEvents.commandRegistry(event => {
   event.register(Commands.literal('sborka_stroyka').requires(s => s.hasPermission(4)).executes(ctx => {
     try {
       let lv = ctx.source.level
-      let SI = Java.loadClass('com.simibubi.create.content.schematics.SchematicItem')
-      let BP = Java.loadClass('net.minecraft.core.BlockPos')
-      console.info('[стройка] шаг 1')
-      let st = SI.create(lv, 'proverka.nbt', 'Miloov')
-      console.info('[стройка] шаг 2 ' + st)
-      st.set(SbComp.SCHEMATIC_DEPLOYED, true)
-      console.info('[стройка] шаг 3')
-      st.set(SbComp.SCHEMATIC_ANCHOR, new BP(8, 200, 8))
-      console.info('[стройка] шаг 4 ' + st.get(SbComp.SCHEMATIC_DEPLOYED) + ' ' + st.get(SbComp.SCHEMATIC_ANCHOR))
+      let st = Item.of('create:schematic[create:schematic_deployed=true,create:schematic_anchor=[I;8,200,8],create:schematic_file="proverka.nbt",create:schematic_owner="Miloov",create:schematic_rotation="none",create:schematic_mirror="none",create:schematic_bounds=[I;7,5,7]]')
       console.info('[стройка] проверка: ' + sbStart(null, st, lv, true, ctx.source.server))
     } catch (err) { console.error('[стройка] ' + err + ' ' + (err.stack || '')) }
     return 1

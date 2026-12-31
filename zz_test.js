@@ -30,3 +30,4 @@ ServerEvents.commandRegistry(event => {
     return 1
   }))
 })
+LevelEvents.afterExplosion(event => { try { console.info('[тест] взрыв ' + event.affectedBlocks.size() + ' ' + event.x + ' ' + event.level.dimension + ' boom ' + event.server.persistentData.getInt('zz')) } catch (err) { console.error('[тест] взрыв ' + err) } })

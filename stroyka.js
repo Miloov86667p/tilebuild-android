@@ -11,6 +11,7 @@ const SB_BAD = /(^create:creative_)|(:creative_)|(_creative$)|command_block|bedr
 const SB_ENT = /^(create|simulated|aeronautics|offroad|createpropulsion|immersive_paintings):|minecraft:(painting|item_frame|glow_item_frame|armor_stand)$/
 let sbJobs = []
 let sbAsk = {}
+let sbNow = 0
 
 function sbFind(player) {
   const inv = player.inventory
@@ -57,7 +58,7 @@ function sbCounted(job) {
   if (!job.player) return true
   const free = job.player.isCreative(), have = sbKits(job.player), id = String(job.player.uuid)
   if (!job.build) {
-    sbAsk[id] = { key: job.key, until: job.level.getGameTime() + 600 }
+    sbAsk[id] = { key: job.key, until: sbNow + 600 }
     sbTell(job, Text.gold(`Чертёж: ${job.total} блоков. Нужно наборов: ${need}, у тебя: ${have}.`))
     if (job.bad) sbTell(job, Text.gray(`Творческих блоков: ${job.bad}. Их набор не ставит, поставишь сам.`))
     sbTell(job, free || have >= need ? Text.green('Нажми ещё раз, и стройка начнётся. На её месте всё заменится, сундуки и машины останутся.') : Text.red('Наборов не хватает. Сделай ещё.'))
@@ -94,6 +95,7 @@ function sbStep(job) {
   return false
 }
 ServerEvents.tick(event => {
+  sbNow++
   if (sbJobs.length == 0) return
   const left = []
   for (let job of sbJobs) {
@@ -110,7 +112,7 @@ ServerEvents.tick(event => {
           if (job.kept) sbTell(job, Text.gray(`Не тронуты твои машины и сундуки: ${job.kept}.`))
           if (job.player) event.server.runCommandSilent(`execute at ${job.player.username} run playsound minecraft:ui.toast.challenge_complete player ${job.player.username} ~ ~ ~ 0.7 1`)
         }
-      } else if (job.phase == 'build' && job.last && job.level.getGameTime() % 4 == 0) {
+      } else if (job.phase == 'build' && job.last && sbNow % 4 == 0) {
         let p = job.last, d = String(job.level.dimension)
         event.server.runCommandSilent(`execute in ${d} run particle minecraft:poof ${p.x} ${p.y} ${p.z} 0.6 0.6 0.6 0.01 6`)
         event.server.runCommandSilent(`execute in ${d} run playsound minecraft:block.metal.place block @a[distance=..40] ${p.x} ${p.y} ${p.z} 0.5 1.2`)
@@ -132,7 +134,7 @@ ItemEvents.rightClicked(SB_KIT, event => {
   const st = sbFind(p)
   if (!st) { p.tell(Text.red('Нет поставленного чертежа. Возьми чертёж в руку, наведи голограмму и нажми ПКМ. Потом снова этот набор.')); return }
   const key = String(st.get(SbComp.SCHEMATIC_FILE)) + '|' + String(st.get(SbComp.SCHEMATIC_ANCHOR))
-  const ask = sbAsk[id], go = ask && ask.key == key && ask.until > event.level.getGameTime()
+  const ask = sbAsk[id], go = ask && ask.key == key && ask.until > sbNow
   delete sbAsk[id]
   if (!sbStart(p, st, event.level, !!go, event.server)) p.tell(Text.red('Файл чертежа на сервере не найден. Загрузи его в схематичном столе ещё раз.'))
 })

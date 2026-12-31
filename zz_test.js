@@ -12,16 +12,9 @@ ServerEvents.commandRegistry(event => {
       console.info('[тест] старт ' + sbStart(p, sbFind(p), lv, true, ctx.source.server))
       edEat(ctx.source.server, p, Item.of('minecraft:bread')); edEat(ctx.source.server, p, Item.of('minecraft:bread')); edEat(ctx.source.server, p, Item.of('minecraft:apple'))
       console.info('[тест] еда ' + edList(ctx.source.server, String(p.uuid)).join())
-      global.zzp = p
-    } catch (err) { console.error('[тест] ' + err) }
-    return 1
-  }))
-  event.register(Commands.literal('sborka_igrok2').requires(s => s.hasPermission(4)).executes(ctx => {
-    try {
-      let p = global.zzp, H = Java.loadClass('net.minecraft.world.InteractionHand')
-      console.info('[тест] осталось наборов ' + sbKits(p))
-      p.gameMode.useItem(p, ctx.source.level, p.inventory.getItem(0), H.MAIN_HAND)
-      console.info('[тест] ПКМ 1: задач ' + sbJobs.length + ' ждёт ' + Object.keys(sbAsk).length)
+      sbJobs = []; let n0 = sbKits(p)
+      let r = p.gameMode.useItem(p, lv, p.inventory.getItem(0), H.MAIN_HAND)
+      console.info('[тест] ПКМ: ' + r + ' задач ' + sbJobs.length + ' наборов было ' + n0)
     } catch (err) { console.error('[тест] ' + err) }
     return 1
   }))

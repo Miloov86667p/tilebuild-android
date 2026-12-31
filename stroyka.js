@@ -141,11 +141,11 @@ ServerEvents.commandRegistry(event => {
   const { commands: Commands, arguments: Arguments } = event
   event.register(Commands.literal('sborka_stroyka').requires(s => s.hasPermission(4)).executes(ctx => {
     try {
-      const lv = ctx.source.level
-      const SI = Java.loadClass('com.simibubi.create.content.schematics.SchematicItem')
-      const BP = Java.loadClass('net.minecraft.core.BlockPos')
+      let lv = ctx.source.level
+      let SI = Java.loadClass('com.simibubi.create.content.schematics.SchematicItem')
+      let BP = Java.loadClass('net.minecraft.core.BlockPos')
       console.info('[стройка] шаг 1')
-      const st = SI.create(lv, 'proverka.nbt', 'Miloov')
+      let st = SI.create(lv, 'proverka.nbt', 'Miloov')
       console.info('[стройка] шаг 2 ' + st)
       st.set(SbComp.SCHEMATIC_DEPLOYED, true)
       console.info('[стройка] шаг 3')

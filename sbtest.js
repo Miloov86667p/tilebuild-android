@@ -1,6 +1,5 @@
-// Подсказки при наведении, часть 1
-// priority: 99
-global.sborkaTips1 = [
+// Подсказки при наведении: для чего нужен предмет и какой у него тир
+const TIPS = [
 "Обычный камень: стройка, печи и каменные\nинструменты.\tminecraft:stone,granite,diorite,deepslate,cobbled_deepslate,calcite,tuff,dripstone_block,cobblestone",
 "Обработанный камень или металл: красивый\nстроительный блок.\tminecraft:polished_granite,polished_diorite,polished_andesite,polished_deepslate,chiseled_tuff,polished_tuff,polished_tuff_slab,polished_tuff_stairs,polished_tuff_wall,chiseled_tuff_bricks,chiseled_copper,cut_copper,cut_copper_stairs,cut_copper_slab,chiseled_sandstone,cut_sandstone,smooth_stone_slab,cut_sandstone_slab,cut_red_sandstone_slab,smooth_quartz,smooth_red_sandstone,smooth_sandstone,smooth_stone,chiseled_bookshelf,polished_basalt,smooth_basalt,cracked_stone_bricks,chiseled_stone_bricks,cracked_deepslate_bricks,cracked_deepslate_tiles,chiseled_deepslate,cracked_nether_bricks,chiseled_nether_bricks,polished_blackstone_wall,polished_blackstone_brick_wall,polished_deepslate_wall,chiseled_quartz_block,chiseled_red_sandstone,cut_red_sandstone,polished_granite_stairs,smooth_red_sandstone_stairs,polished_diorite_stairs,smooth_sandstone_stairs,smooth_quartz_stairs,polished_andesite_stairs,polished_deepslate_stairs,polished_granite_slab,smooth_red_sandstone_slab,polished_diorite_slab,smooth_sandstone_slab,smooth_quartz_slab,polished_andesite_slab,polished_deepslate_slab,polished_blackstone_button,polished_blackstone_pressure_plate,polished_blackstone,polished_blackstone_slab,polished_blackstone_stairs,chiseled_polished_blackstone,polished_blackstone_bricks,polished_blackstone_brick_slab,polished_blackstone_brick_stairs,cracked_polished_blackstone_bricks",
 "Андезит: из него делают сплав, основу всех\nмеханизмов Create. Копай запасом.\tminecraft:andesite",
@@ -1200,11 +1199,7 @@ global.sborkaTips1 = [
 "Ковшовое колесо для экскаватора. Крутится и\nкопает залежь под землёй, которая почти не\nкончается.\timmersiveengineering:bucket_wheel",
 "Копает рудную жилу бесконечно.\timmersiveengineering:excavator",
 "Лесопилка. Делает из бревна 6 досок вместо 4\nи опилки. Внутрь вставляют пильный диск.\timmersiveengineering:sawmill",
-"Огромная, варит сталь и сплавы сразу\nпартиями.\timmersiveengineering:arc_furnace"
-]
-// Подсказки при наведении, часть 2
-// priority: 98
-global.sborkaTips2 = [
+"Огромная, варит сталь и сплавы сразу\nпартиями.\timmersiveengineering:arc_furnace",
 "Радиовышка. Передаёт сигнал редстоуна на\nогромное расстояние без проводов.\timmersiveengineering:radio_tower",
 "Держит кусок мира загруженным, но ест много\nэнергии. Проще включить то же самое на карте\nклавишей M.\timmersiveengineering:chunk_loader",
 "Ставится на жилу и добывает руду бесконечно.\tcreateoreexcavation:drilling_machine",
@@ -2404,11 +2399,7 @@ global.sborkaTips2 = [
 "Сразу плавит то, что копаешь.\tcreate_sa:blazing_pickaxe",
 "Пылающий тесак: поджигает врагов.\tcreate_sa:blazing_cleaver",
 "Из неё делают инструменты Create.\tcreate_sa:zinc_handle",
-"Дрон-помощник. Летает рядом и стреляет.\tcreate_sa:brass_drone_item"
-]
-// Подсказки при наведении, часть 3
-// priority: 97
-global.sborkaTips3 = [
+"Дрон-помощник. Летает рядом и стреляет.\tcreate_sa:brass_drone_item",
 "Магнит. Предметы сами летят к тебе.\tcreate_sa:copper_magnet",
 "Латунная головка бура. Деталь для\nручного бура.\tcreate_sa:brass_drill_head",
 "Пульт: управляет латунным дроном.\tcreate_sa:drone_controller",
@@ -2658,9 +2649,6 @@ global.sborkaTips3 = [
 "Закрепления: дровер ждёт только свою вещь.\nСокрытия: убирает картинки. Подсчёта:\nпоказывает число.\tstoragedrawers:shroud_key,quantify_key,suspend_key",
 "Съёмник вынимает один ящик вместе с вещами.\nОтнеси его и вставь в другой дровер, ничего\nне рассыплется.\tstoragedrawers:detached_drawer_full"
 ]
-// Подсказки при наведении: для чего нужен предмет и какой у него тир
-// priority: 0
-const PARTS = 3
 const TIERS = [
 "0/0/4\tpowah:energy_cell_creative;createbigcannons:creative_autocannon_ammo_container;mekanism:creative_bin,creative_fluid_tank,creative_energy_cube,creative_chemical_tank;immersiveengineering:capacitor_creative;simulated:creative_physics_staff;create_connected:creative_fluid_vessel;bigreactors:reinforced_reactorcreativewatergenerator,basic_turbinecreativesteamgenerator,reinforced_turbinecreativesteamgenerator;easy_mob_farm:creative_mob_farm,creative_blank_mob_capture_card,creative_speed_enhancement,creative_mob_catcher;create:creative_fluid_tank,creative_crate,creative_blaze_cake;aeronauticsdiscovery:creative_pin;draconicevolution:creative_capacitor,creative_op_capacitor;mysticalagriculture:creative_soulium_dagger;mysticalagradditions:creative_essence;ae2:creative_storage_cell,creative_energy_cell;aeronautics_utility_objects:creative_hydraulic_rod;create_aeronautics_toolgun:creative_magnetic_gun;createthrusters:creative_advanced_contraption_controller,creative_rcs_thruster,oxidized_creative_blaze_cake;createpropulsion:creative_thruster,creative_vector_thruster;create_sa:creative_filling_tank;create_submarine:creative_oxygenator;create_radar:creative_radar_plate;createaddition:creative_energy;storagedrawers:creative_storage_upgrade,creative_vending_upgrade",
 "1/2/1\tcreate_jetpack:jetpack;industrialforegoing:speed_addon_tier_1,efficiency_addon_tier_1,processing_addon_tier_1;bigreactors:basic_reactorcasing,basic_reactorglass,basic_reactorcontroller,basic_reactorfuelrod,basic_reactorcontrolrod,basic_reactorsolidaccessport,basic_reactorpowertapfe_active,basic_reactorpowertapfe_passive,basic_reactorredstoneport,basic_reactorchargingportfe,basic_turbinecasing,basic_turbineglass,basic_turbinecontroller,basic_turbinerotorbearing,basic_turbinerotorshaft,basic_turbinerotorblade,basic_turbinepowertapfe_active,basic_turbinepowertapfe_passive,basic_turbinefluidport_forge_active,basic_turbinefluidport_forge_passive,basic_turbineredstoneport,basic_turbinechargingportfe;zerocontact:mask_pmk2,mask_zk,mask_m50,mask_mp5",
@@ -2715,15 +2703,11 @@ function each(ids, fn) {
   })
 }
 
-for (let k = 1; k <= PARTS; k++) {
-  let part = global['sborkaTips' + k]
-  if (!part) continue
-  part.forEach(row => {
-    let c = row.indexOf('\t')
-    let text = row.substring(0, c)
-    each(row.substring(c + 1), id => { TEXT[id] = text })
-  })
-}
+TIPS.forEach(row => {
+  let c = row.indexOf('\t')
+  let text = row.substring(0, c)
+  each(row.substring(c + 1), id => { TEXT[id] = text })
+})
 TIERS.forEach(row => {
   let c = row.indexOf('\t')
   let t = row.substring(0, c).split('/')
@@ -2738,7 +2722,6 @@ function build(id) {
   if (t) t.split('\n').forEach(z => out.push(Text.of(z).gray()))
   return out
 }
-
 
 try {
   const AL = Java.loadClass('java.util.ArrayList')

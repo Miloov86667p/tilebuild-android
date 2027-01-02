@@ -2724,7 +2724,7 @@ function build(id) {
 }
 
 try {
-  const AL = Java.loadClass('java.util.ArrayList')
+  let AL = Java.loadClass('java.util.ArrayList')
   let n1 = 0; for (let k in TEXT) n1++
   let n2 = 0; for (let k in RANK) n2++
   console.info('SBTEST texts ' + n1 + ' ranks ' + n2)
